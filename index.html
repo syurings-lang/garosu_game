@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEON T-SPIN & BATTLE TETRIS — CLASSICAL FULL EDITION</title>
+  <title>NEON T-SPIN & BATTLE TETRIS — ONLINE ROOM EDITION</title>
   <style>
     :root {
       --bg-dark: #070913;
@@ -42,11 +42,11 @@
       gap: 12px;
     }
 
-    /* Top Audio & Mode Bar */
+    /* Top Bar */
     .topbar {
       width: 100%;
-      max-width: 1220px;
-      background: rgba(14, 19, 38, 0.88);
+      max-width: 1260px;
+      background: rgba(14, 19, 38, 0.9);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px 16px;
@@ -57,12 +57,6 @@
       gap: 12px;
       backdrop-filter: blur(10px);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
     }
 
     .brand-title {
@@ -144,13 +138,18 @@
       transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
-    button:hover {
+    button:hover:not(:disabled) {
       background: #1d274c;
       border-color: rgba(120, 160, 255, 0.45);
     }
 
-    button:active {
+    button:active:not(:disabled) {
       transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
     }
 
     button.active {
@@ -171,35 +170,74 @@
       color: #fff;
     }
 
-    button.primary:hover {
-      filter: brightness(1.08);
+    button.success {
+      background: linear-gradient(135deg, #059669, #0891b2);
+      border-color: transparent;
+      color: #fff;
     }
 
-    .vol-box {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.76rem;
-      color: var(--muted);
+    input[type="text"], select {
+      background: #0b1021;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 0.8rem;
+      font-family: inherit;
     }
 
     input[type="range"] {
-      width: 76px;
+      width: 74px;
       accent-color: var(--cyan);
       cursor: pointer;
     }
 
-    /* Lobby & Battle Setup Bar */
+    /* Online Room & Lobby Panel */
     .lobby-panel {
       width: 100%;
-      max-width: 1220px;
-      background: rgba(14, 19, 38, 0.85);
+      max-width: 1260px;
+      background: rgba(14, 19, 38, 0.88);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+    }
+
+    .room-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(10, 15, 31, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+
+    .room-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .room-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: #a7f3d0;
+    }
+
+    .room-pill.warn {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.4);
+      color: #fde68a;
     }
 
     .lobby-top {
@@ -224,17 +262,17 @@
 
     .slots-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      grid-template-columns: repeat(4, minmax(185px, 1fr));
       gap: 10px;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       .slots-grid {
         grid-template-columns: repeat(2, 1fr);
       }
     }
 
-    @media (max-width: 500px) {
+    @media (max-width: 520px) {
       .slots-grid {
         grid-template-columns: 1fr;
       }
@@ -250,36 +288,82 @@
       gap: 6px;
     }
 
+    .slot-card.joined {
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .slot-card.just-joined {
+      animation: pulseJoin 0.9s ease;
+    }
+
+    @keyframes pulseJoin {
+      0% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.65); border-color: var(--cyan); }
+      100% { box-shadow: 0 0 0 10px rgba(34, 211, 238, 0); }
+    }
+
     .slot-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
+    }
+
+    .badge-status {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .badge-status.ready {
+      background: rgba(52, 211, 153, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .badge-status.empty {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--muted);
+      border: 1px solid rgba(148, 163, 184, 0.25);
     }
 
     .slot-controls {
       display: flex;
       gap: 6px;
+      align-items: center;
     }
 
-    select {
-      flex: 1;
-      background: #0b1021;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 5px 7px;
-      font-size: 0.78rem;
-      font-family: inherit;
+    .entry-log {
+      background: rgba(8, 12, 26, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      max-height: 54px;
+      overflow-y: auto;
+    }
+
+    .entry-chip {
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      color: #cffafe;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
     }
 
     /* Main Arena */
     .arena {
       width: 100%;
-      max-width: 1220px;
+      max-width: 1260px;
       display: grid;
-      grid-template-columns: minmax(320px, 1fr) minmax(300px, 440px);
+      grid-template-columns: minmax(320px, 1fr) minmax(300px, 450px);
       gap: 16px;
       align-items: start;
     }
@@ -380,7 +464,6 @@
       gap: 6px;
     }
 
-    /* Incoming Garbage Gauge */
     .garbage-bar-outer {
       width: 10px;
       background: rgba(255, 255, 255, 0.06);
@@ -406,7 +489,6 @@
       box-shadow: 0 0 28px rgba(34, 211, 238, 0.14);
     }
 
-    /* Overlays on Main Board */
     .overlay-banner {
       position: absolute;
       top: 18%;
@@ -459,7 +541,7 @@
     .modal-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(5, 8, 18, 0.82);
+      background: rgba(5, 8, 18, 0.84);
       border-radius: 10px;
       display: none;
       flex-direction: column;
@@ -477,18 +559,17 @@
     }
 
     .modal-title {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 900;
       color: #fff;
     }
 
     .modal-desc {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
-      line-height: 1.45;
+      line-height: 1.5;
     }
 
-    /* Opponents & Rules Panel */
     .right-panel {
       display: flex;
       flex-direction: column;
@@ -533,14 +614,16 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
+      gap: 4px;
     }
 
     .opp-incoming {
       font-size: 0.72rem;
       font-weight: 800;
       color: var(--red);
+      white-space: nowrap;
     }
 
     .opp-meta {
@@ -589,16 +672,14 @@
   </style>
 </head>
 <body>
-  <!-- TOP AUDIO & STATUS BAR -->
+  <!-- TOP BAR -->
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-title">NEON T-SPIN BATTLE TETRIS</div>
-    </div>
+    <div class="brand-title">NEON T-SPIN BATTLE TETRIS · ONLINE ROOM</div>
 
     <div class="now-playing">
       <div class="np-header">
-        <span id="np-track" class="np-track">♪ Stage 1: 모차르트 — 터키 행진곡 (Rondo Alla Turca)</span>
-        <span id="np-part" class="np-part">Part A · 120 BPM</span>
+        <span id="np-track" class="np-track">♪ 대기 중 — 게임 시작 시 음악이 재생됩니다</span>
+        <span id="np-part" class="np-part">STANDBY</span>
       </div>
       <div class="np-progress-wrap">
         <div id="np-progress" class="np-progress-bar"></div>
@@ -613,30 +694,51 @@
         <span>VOL</span>
         <input id="vol-slider" type="range" min="0" max="100" value="45" />
       </div>
-      <button id="btn-pause">일시정지 (P)</button>
-      <button id="btn-restart" class="primary">새 게임</button>
+      <button id="btn-pause" disabled>일시정지 (P)</button>
+      <button id="btn-start-match" class="success">▶ 게임 시작</button>
     </div>
   </header>
 
-  <!-- 1~4 PLAYER LOBBY -->
+  <!-- ONLINE ROOM & 1~4 PLAYER LOBBY -->
   <section class="lobby-panel">
-    <div class="lobby-top">
-      <div class="lobby-title">1~4인 대전 / 싱글 설정 (공격 &amp; 줄 수 상쇄 적용)</div>
+    <div class="room-bar">
+      <div class="room-group">
+        <span id="conn-badge" class="room-pill warn">오프라인 대기 (방 코드로 실시간 대전 가능)</span>
+        <label style="font-size:0.78rem; color:var(--muted);">내 닉네임</label>
+        <input id="nickname-input" type="text" value="PLAYER 1" maxlength="14" style="width:110px;" />
+        <label style="font-size:0.78rem; color:var(--muted);">방 코드</label>
+        <input id="room-code-input" type="text" placeholder="예: GAROSU77" maxlength="16" style="width:120px; text-transform:uppercase;" />
+        <button id="btn-create-room" class="primary">방 만들기 &amp; 링크 복사</button>
+        <button id="btn-join-room">방 입장하기</button>
+        <button id="btn-leave-room" class="danger" style="display:none;">방 나가기</button>
+      </div>
+
       <div class="preset-btns">
-        <button id="preset-1p">1인 싱글</button>
-        <button id="preset-2p">2인 대전 (1P vs BOT)</button>
-        <button id="preset-4p" class="active">4인 배틀 (1P + 3 BOT)</button>
-        <button id="btn-apply-match" class="primary">매치 적용 &amp; 시작</button>
+        <button id="btn-add-bot">+ AI 봇 추가</button>
+        <button id="btn-remove-bot">- AI 봇 제거</button>
+        <button id="btn-back-lobby">대기실로 복귀</button>
       </div>
     </div>
+
+    <div class="lobby-top">
+      <div class="lobby-title">1~4인 슬롯 (원격 참가자 · AI 봇 · 빈 슬롯 자유 구성 / 실시간 공격 &amp; 줄 수 상쇄)</div>
+      <div id="role-hint" style="font-size:0.76rem; color:var(--amber); font-weight:700;">
+        대기실에서 인원을 확인한 뒤 [▶ 게임 시작]을 누르면 음악과 함께 시작됩니다.
+      </div>
+    </div>
+
     <div id="slots-grid" class="slots-grid"></div>
+
+    <div id="entry-log" class="entry-log">
+      <span>입장 현황:</span>
+      <span class="entry-chip">대기실 준비 완료</span>
+    </div>
   </section>
 
   <!-- MAIN ARENA -->
   <main class="arena">
     <!-- Primary Player Stage -->
     <section class="player-stage">
-      <!-- Left Column: Hold & Stats -->
       <div class="side-col">
         <div class="card">
           <div class="card-label">HOLD (C / SHIFT)</div>
@@ -662,7 +764,6 @@
         </div>
       </div>
 
-      <!-- Center Column: Main Board -->
       <div class="board-wrap">
         <div class="garbage-bar-outer" title="수신 대기 중인 공격 줄 수">
           <div id="garbage-bar" class="garbage-bar-fill"></div>
@@ -676,18 +777,20 @@
             <div id="stage-banner" class="stage-banner">STAGE 2 UP!</div>
           </div>
 
-          <div id="modal-backdrop" class="modal-backdrop">
-            <div id="modal-title" class="modal-title">PAUSED</div>
-            <div id="modal-desc" class="modal-desc">게임이 일시정지되었습니다.</div>
+          <div id="modal-backdrop" class="modal-backdrop open">
+            <div id="modal-title" class="modal-title">대기실 (LOBBY)</div>
+            <div id="modal-desc" class="modal-desc">
+              같은 방 코드를 입력하거나 링크로 접속한 사람들과 함께 입장할 수 있습니다.<br />
+              인원을 확인한 뒤 <strong>게임 시작</strong>을 누르세요.
+            </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
-              <button id="modal-resume" class="primary">계속하기</button>
-              <button id="modal-restart">다시 시작</button>
+              <button id="modal-start" class="success">▶ 게임 시작</button>
+              <button id="modal-resume" style="display:none;" class="primary">계속하기</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Right Column: Next Queue & Combo -->
       <div class="side-col">
         <div class="card">
           <div class="card-label">NEXT (4)</div>
@@ -706,7 +809,6 @@
         </div>
       </div>
 
-      <!-- Mobile Touch Pad -->
       <div class="touch-pad" style="grid-column: 1 / -1;">
         <button data-act="left">◀</button>
         <button data-act="rotCCW">↺</button>
@@ -721,13 +823,18 @@
       <section class="opponents-card">
         <div class="lobby-top">
           <div class="card-label" style="font-size:0.8rem; color:var(--text);">전장 현황 (1~4인)</div>
-          <div id="match-status-text" style="font-size:0.75rem; color:var(--green); font-weight:700;">생존: 4 / 4</div>
+          <div id="match-status-text" style="font-size:0.75rem; color:var(--cyan); font-weight:700;">대기 중</div>
         </div>
         <div id="opponents-grid" class="opponents-grid"></div>
       </section>
 
       <section class="help-card">
-        <div><strong>조작법</strong></div>
+        <div><strong>깃허브 공유 &amp; 실시간 대전 안내</strong></div>
+        <div>
+          1. 방장이 <strong>방 만들기 &amp; 링크 복사</strong>를 누른 뒤, 생성된 링크(<code>?room=방코드</code>)나 방 코드를 친구에게 공유하세요.<br />
+          2. 친구가 같은 주소로 들어와 방 코드를 입력하고 <strong>방 입장하기</strong>를 누르면 같은 방 대기실 슬롯에 입장합니다.<br />
+          3. <strong>게임 시작</strong>을 누르면 음악이 재생되고 실시간 공격 및 줄 수 상쇄(Offset) 대전이 시작되며, 게임이 끝나면 음악이 멈춥니다.
+        </div>
         <div class="key-grid">
           <div><code>← / →</code> : 좌우 이동</div>
           <div><code>↑ / X</code> : 시계 회전 (SRS)</div>
@@ -735,9 +842,6 @@
           <div><code>Z / Ctrl</code> : 반시계 회전 (SRS)</div>
           <div><code>Space</code> : 하드 드롭</div>
           <div><code>C / Shift</code> : 홀드 (턴당 1회)</div>
-        </div>
-        <div style="margin-top:4px;">
-          <strong>공격 &amp; 상쇄 규칙:</strong> 4줄 클리어(테트리스), T-스핀, 연속 콤보, B2B 달성 시 다른 생존자에게 공격 줄이 전송됩니다. 내게 쌓인 공격/대기 줄이 있을 때 상대의 공격이 들어오면 <strong>줄 수만큼 서로 상쇄</strong>되고 남은 공격만 반영됩니다.
         </div>
       </section>
     </div>
@@ -749,7 +853,7 @@
     // =========================================================================
     const COLS = 10;
     const ROWS = 20;
-    const CELL = 28; // 280x560 main canvas
+    const CELL = 28;
 
     const PIECE_SHAPES = {
       I: [
@@ -804,10 +908,9 @@
       Z: '#fb7185',
       J: '#60a5fa',
       L: '#fb923c',
-      G: '#64748b' // Garbage block
+      G: '#64748b'
     };
 
-    // SRS wall kick offsets [dx, dy] where +dy is DOWN in screen grid
     const SRS_KICKS_JLSTZ = {
       '0>1': [[0,0], [-1,0], [-1,-1], [0,2], [-1,2]],
       '1>0': [[0,0], [1,0],  [1,1],   [0,-2], [1,-2]],
@@ -831,7 +934,7 @@
     };
 
     // =========================================================================
-    // 2. FULL CLASSICAL MUSIC ENGINE (STAGE AUTO-SWITCH + MEDLEY ON FINISH)
+    // 2. CLASSICAL MUSIC ENGINE (PLAYS ONLY WHILE GAME IS ACTIVE, STOPS ON END)
     // =========================================================================
     const NOTE_FREQ = {
       C3: 130.81, Cs3: 138.59, D3: 146.83, Ds3: 155.56, E3: 164.81, F3: 174.61, Fs3: 185.00, G3: 196.00, Gs3: 207.65, A3: 220.00, As3: 233.08, B3: 246.94,
@@ -840,17 +943,14 @@
       C6: 1046.50, D6: 1174.66, E6: 1318.51, G6: 1567.98, A6: 1760.00
     };
 
-    // Build long multi-section classical scores (~48~64 steps = full A -> B -> C -> A' progression)
     function buildClassicalTracks() {
       const t1Turca = [
-        // Part A: Rondo Alla Turca A-minor theme
         { n: 'B4', b: 'E3', d: 0.5, p: 'Part A' }, { n: 'A4', b: 'E3', d: 0.5, p: 'Part A' },
         { n: 'Gs4', b: 'E3', d: 0.5, p: 'Part A' }, { n: 'A4', b: 'E3', d: 0.5, p: 'Part A' },
         { n: 'C5', b: 'A3', d: 1.0, p: 'Part A' }, { n: null, b: 'E3', d: 0.5, p: 'Part A' }, { n: 'D5', b: 'E3', d: 0.5, p: 'Part A' },
         { n: 'C5', b: 'A3', d: 0.5, p: 'Part A' }, { n: 'B4', b: 'A3', d: 0.5, p: 'Part A' },
         { n: 'A4', b: 'E3', d: 0.5, p: 'Part A' }, { n: 'Gs4', b: 'E3', d: 0.5, p: 'Part A' },
         { n: 'A4', b: 'A3', d: 1.0, p: 'Part A' }, { n: 'E5', b: 'A3', d: 0.5, p: 'Part A' }, { n: 'C5', b: 'A3', d: 0.5, p: 'Part A' },
-        // Part B: Bright C-major / A-major march episode
         { n: 'E5', b: 'C4', d: 0.5, p: 'Part B' }, { n: 'D5', b: 'G3', d: 0.5, p: 'Part B' },
         { n: 'C5', b: 'C4', d: 0.5, p: 'Part B' }, { n: 'B4', b: 'G3', d: 0.5, p: 'Part B' },
         { n: 'C5', b: 'A3', d: 0.5, p: 'Part B' }, { n: 'D5', b: 'D3', d: 0.5, p: 'Part B' },
@@ -858,7 +958,6 @@
         { n: 'D5', b: 'G3', d: 0.5, p: 'Part B' }, { n: 'C5', b: 'C4', d: 0.5, p: 'Part B' },
         { n: 'B4', b: 'G3', d: 0.5, p: 'Part B' }, { n: 'A4', b: 'A3', d: 0.5, p: 'Part B' },
         { n: 'Gs4', b: 'E3', d: 0.5, p: 'Part B' }, { n: 'E4', b: 'E3', d: 0.5, p: 'Part B' },
-        // Part C: Dramatic climax & return
         { n: 'A5', b: 'A3', d: 0.5, p: 'Part C' }, { n: 'Gs5', b: 'E3', d: 0.5, p: 'Part C' },
         { n: 'A5', b: 'A3', d: 0.5, p: 'Part C' }, { n: 'E5', b: 'C4', d: 0.5, p: 'Part C' },
         { n: 'C6', b: 'A3', d: 0.5, p: 'Part C' }, { n: 'B5', b: 'E3', d: 0.5, p: 'Part C' },
@@ -869,19 +968,16 @@
       ];
 
       const t2Elise = [
-        // Part A: Für Elise main motif
         { n: 'E5', b: 'A3', d: 0.5, p: 'Part A' }, { n: 'Ds5', b: 'E3', d: 0.5, p: 'Part A' },
         { n: 'E5', b: 'A3', d: 0.5, p: 'Part A' }, { n: 'Ds5', b: 'E3', d: 0.5, p: 'Part A' },
         { n: 'E5', b: 'A3', d: 0.5, p: 'Part A' }, { n: 'B4', b: 'E3', d: 0.5, p: 'Part A' },
         { n: 'D5', b: 'A3', d: 0.5, p: 'Part A' }, { n: 'C5', b: 'E3', d: 0.5, p: 'Part A' },
         { n: 'A4', b: 'A3', d: 1.0, p: 'Part A' }, { n: 'C4', b: 'A3', d: 0.5, p: 'Part A' }, { n: 'E4', b: 'E3', d: 0.5, p: 'Part A' },
         { n: 'A4', b: 'A3', d: 1.0, p: 'Part A' }, { n: 'B4', b: 'E3', d: 0.5, p: 'Part A' }, { n: 'E4', b: 'E3', d: 0.5, p: 'Part A' },
-        // Part B: F-major lyrical middle
         { n: 'C5', b: 'F3', d: 1.0, p: 'Part B' }, { n: 'D5', b: 'G3', d: 0.5, p: 'Part B' }, { n: 'E5', b: 'C4', d: 0.5, p: 'Part B' },
         { n: 'F5', b: 'F3', d: 1.0, p: 'Part B' }, { n: 'E5', b: 'C4', d: 0.5, p: 'Part B' }, { n: 'D5', b: 'G3', d: 0.5, p: 'Part B' },
         { n: 'E5', b: 'C4', d: 1.0, p: 'Part B' }, { n: 'D5', b: 'G3', d: 0.5, p: 'Part B' }, { n: 'C5', b: 'C4', d: 0.5, p: 'Part B' },
         { n: 'D5', b: 'G3', d: 1.0, p: 'Part B' }, { n: 'C5', b: 'G3', d: 0.5, p: 'Part B' }, { n: 'B4', b: 'E3', d: 0.5, p: 'Part B' },
-        // Part C: Return & dramatic cadence
         { n: 'E5', b: 'A3', d: 0.5, p: 'Part C' }, { n: 'Ds5', b: 'E3', d: 0.5, p: 'Part C' },
         { n: 'E5', b: 'A3', d: 0.5, p: 'Part C' }, { n: 'Ds5', b: 'E3', d: 0.5, p: 'Part C' },
         { n: 'E5', b: 'A3', d: 0.5, p: 'Part C' }, { n: 'B4', b: 'E3', d: 0.5, p: 'Part C' },
@@ -891,18 +987,15 @@
       ];
 
       const t3Spring = [
-        // Part A: Four Seasons - Spring
         { n: 'E4', b: 'E3', d: 0.5, p: 'Part A' }, { n: 'Gs4', b: 'E3', d: 0.5, p: 'Part A' },
         { n: 'Gs4', b: 'E3', d: 0.5, p: 'Part A' }, { n: 'Gs4', b: 'E3', d: 0.5, p: 'Part A' },
         { n: 'Fs4', b: 'B3', d: 0.25, p: 'Part A' }, { n: 'E4', b: 'E3', d: 0.25, p: 'Part A' }, { n: 'B4', b: 'E3', d: 1.0, p: 'Part A' },
         { n: 'Gs4', b: 'E3', d: 0.5, p: 'Part A' }, { n: 'E4', b: 'E3', d: 0.5, p: 'Part A' },
-        // Part B: Birds singing & bright triplets
         { n: 'B4', b: 'E3', d: 0.5, p: 'Part B' }, { n: 'Cs5', b: 'A3', d: 0.5, p: 'Part B' },
         { n: 'B4', b: 'E3', d: 0.5, p: 'Part B' }, { n: 'A4', b: 'Fs3', d: 0.5, p: 'Part B' },
         { n: 'Gs4', b: 'E3', d: 1.0, p: 'Part B' }, { n: 'Fs4', b: 'B3', d: 0.5, p: 'Part B' }, { n: 'E4', b: 'E3', d: 0.5, p: 'Part B' },
         { n: 'E5', b: 'A3', d: 0.5, p: 'Part B' }, { n: 'Ds5', b: 'B3', d: 0.5, p: 'Part B' },
         { n: 'E5', b: 'E3', d: 0.5, p: 'Part B' }, { n: 'B4', b: 'Gs3', d: 0.5, p: 'Part B' },
-        // Part C: Sunlit finale
         { n: 'Cs5', b: 'A3', d: 0.5, p: 'Part C' }, { n: 'B4', b: 'E3', d: 0.5, p: 'Part C' },
         { n: 'A4', b: 'Fs3', d: 0.5, p: 'Part C' }, { n: 'Gs4', b: 'E3', d: 0.5, p: 'Part C' },
         { n: 'A4', b: 'Fs3', d: 0.5, p: 'Part C' }, { n: 'B4', b: 'B3', d: 0.5, p: 'Part C' },
@@ -911,33 +1004,27 @@
       ];
 
       const t4SugarPlum = [
-        // Part A: Dance of the Sugar Plum Fairy
         { n: 'B5', b: 'E3', d: 1.0, p: 'Part A' }, { n: 'G5', b: 'E3', d: 0.5, p: 'Part A' }, { n: 'Fs5', b: 'E3', d: 0.5, p: 'Part A' },
         { n: 'G5', b: 'E3', d: 0.5, p: 'Part A' }, { n: 'E5', b: 'E3', d: 0.5, p: 'Part A' }, { n: 'Fs5', b: 'B3', d: 0.5, p: 'Part A' }, { n: 'D5', b: 'B3', d: 0.5, p: 'Part A' },
         { n: 'E5', b: 'C4', d: 1.0, p: 'Part A' }, { n: 'C5', b: 'A3', d: 0.5, p: 'Part A' }, { n: 'B4', b: 'G3', d: 0.5, p: 'Part A' },
-        // Part B: Chromatic & sparkling variation
         { n: 'A5', b: 'F3', d: 0.5, p: 'Part B' }, { n: 'G5', b: 'E3', d: 0.5, p: 'Part B' },
         { n: 'Fs5', b: 'D3', d: 0.5, p: 'Part B' }, { n: 'E5', b: 'C4', d: 0.5, p: 'Part B' },
         { n: 'Ds5', b: 'B3', d: 0.5, p: 'Part B' }, { n: 'E5', b: 'E3', d: 0.5, p: 'Part B' },
         { n: 'Fs5', b: 'B3', d: 1.0, p: 'Part B' }, { n: 'G5', b: 'E3', d: 0.5, p: 'Part B' }, { n: 'A5', b: 'A3', d: 0.5, p: 'Part B' },
-        // Part C: Grand celesta reprise
         { n: 'B5', b: 'E3', d: 1.0, p: 'Part C' }, { n: 'E6', b: 'E3', d: 0.5, p: 'Part C' }, { n: 'D6', b: 'B3', d: 0.5, p: 'Part C' },
         { n: 'C6', b: 'A3', d: 0.5, p: 'Part C' }, { n: 'B5', b: 'G3', d: 0.5, p: 'Part C' }, { n: 'A5', b: 'F3', d: 0.5, p: 'Part C' }, { n: 'G5', b: 'E3', d: 0.5, p: 'Part C' },
         { n: 'Fs5', b: 'B3', d: 1.0, p: 'Part C' }, { n: 'E5', b: 'E3', d: 1.5, p: 'Part C' }, { n: null, b: 'E3', d: 0.5, p: 'Part C' }
       ];
 
       const t5Toreador = [
-        // Part A: Toreador March
         { n: 'D5', b: 'D3', d: 0.75, p: 'Part A' }, { n: 'A4', b: 'A3', d: 0.25, p: 'Part A' },
         { n: 'Fs4', b: 'D3', d: 0.75, p: 'Part A' }, { n: 'D4', b: 'A3', d: 0.25, p: 'Part A' },
         { n: 'A4', b: 'A3', d: 0.5, p: 'Part A' }, { n: 'A4', b: 'E3', d: 0.5, p: 'Part A' }, { n: 'A4', b: 'A3', d: 0.5, p: 'Part A' }, { n: 'Gs4', b: 'E3', d: 0.5, p: 'Part A' },
         { n: 'A4', b: 'A3', d: 1.0, p: 'Part A' }, { n: 'E4', b: 'E3', d: 1.0, p: 'Part A' },
-        // Part B: Bold hero theme
         { n: 'Fs4', b: 'D3', d: 0.5, p: 'Part B' }, { n: 'G4', b: 'G3', d: 0.5, p: 'Part B' },
         { n: 'A4', b: 'A3', d: 0.5, p: 'Part B' }, { n: 'B4', b: 'B3', d: 0.5, p: 'Part B' },
         { n: 'A4', b: 'A3', d: 1.0, p: 'Part B' }, { n: 'Fs4', b: 'D3', d: 0.5, p: 'Part B' }, { n: 'D4', b: 'A3', d: 0.5, p: 'Part B' },
         { n: 'E4', b: 'E3', d: 1.0, p: 'Part B' }, { n: 'Cs4', b: 'A3', d: 1.0, p: 'Part B' },
-        // Part C: Arena chorus climax
         { n: 'D5', b: 'D3', d: 0.5, p: 'Part C' }, { n: 'E5', b: 'A3', d: 0.5, p: 'Part C' },
         { n: 'Fs5', b: 'D3', d: 0.5, p: 'Part C' }, { n: 'G5', b: 'G3', d: 0.5, p: 'Part C' },
         { n: 'Fs5', b: 'D3', d: 1.0, p: 'Part C' }, { n: 'E5', b: 'A3', d: 0.5, p: 'Part C' }, { n: 'D5', b: 'D3', d: 0.5, p: 'Part C' },
@@ -945,17 +1032,14 @@
       ];
 
       const t6CanCan = [
-        // Part A: Can-Can high-energy theme
         { n: 'D5', b: 'D3', d: 0.5, p: 'Part A' }, { n: 'E5', b: 'A3', d: 0.25, p: 'Part A' }, { n: 'Fs5', b: 'D3', d: 0.25, p: 'Part A' },
         { n: 'G5', b: 'G3', d: 0.5, p: 'Part A' }, { n: 'E5', b: 'A3', d: 0.5, p: 'Part A' },
         { n: 'D5', b: 'D3', d: 0.5, p: 'Part A' }, { n: 'B4', b: 'G3', d: 0.5, p: 'Part A' },
         { n: 'G4', b: 'G3', d: 0.5, p: 'Part A' }, { n: 'A4', b: 'A3', d: 0.5, p: 'Part A' },
-        // Part B: Rapid dance variation
         { n: 'B4', b: 'G3', d: 0.5, p: 'Part B' }, { n: 'D5', b: 'B3', d: 0.5, p: 'Part B' },
         { n: 'E5', b: 'E3', d: 0.5, p: 'Part B' }, { n: 'D5', b: 'B3', d: 0.5, p: 'Part B' },
         { n: 'Cs5', b: 'A3', d: 0.5, p: 'Part B' }, { n: 'A4', b: 'A3', d: 0.5, p: 'Part B' },
         { n: 'Fs4', b: 'D3', d: 0.5, p: 'Part B' }, { n: 'A4', b: 'A3', d: 0.5, p: 'Part B' },
-        // Part C: Finale kick
         { n: 'D5', b: 'D3', d: 0.5, p: 'Part C' }, { n: 'A5', b: 'A3', d: 0.5, p: 'Part C' },
         { n: 'G5', b: 'G3', d: 0.5, p: 'Part C' }, { n: 'E5', b: 'A3', d: 0.5, p: 'Part C' },
         { n: 'Fs5', b: 'D3', d: 0.5, p: 'Part C' }, { n: 'D5', b: 'B3', d: 0.5, p: 'Part C' },
@@ -964,12 +1048,12 @@
       ];
 
       return [
-        { title: '모차르트 — 터키 행진곡 (Rondo Alla Turca)', bpm: 122, notes: t1Turca },
-        { title: '베토벤 — 엘리제를 위하여 (Für Elise)', bpm: 112, notes: t2Elise },
-        { title: '비발디 — 사계 중 "봄" (Spring)', bpm: 128, notes: t3Spring },
-        { title: '차이콥스키 — 사탕요정의 춤 (Sugar Plum Fairy)', bpm: 108, notes: t4SugarPlum },
-        { title: '비제 — 카르멘 "투우사의 노래" (Toreador)', bpm: 120, notes: t5Toreador },
-        { title: '오펜바흐 — 천국과 지옥 "캉캉" (Can-Can)', bpm: 142, notes: t6CanCan }
+        { title: '모차르트 — 터키 행진곡', bpm: 122, notes: t1Turca },
+        { title: '베토벤 — 엘리제를 위하여', bpm: 112, notes: t2Elise },
+        { title: '비발디 — 사계 중 "봄"', bpm: 128, notes: t3Spring },
+        { title: '차이콥스키 — 사탕요정의 춤', bpm: 108, notes: t4SugarPlum },
+        { title: '비제 — 카르멘 "투우사의 노래"', bpm: 120, notes: t5Toreador },
+        { title: '오펜바흐 — 천국과 지옥 "캉캉"', bpm: 142, notes: t6CanCan }
       ];
     }
 
@@ -988,7 +1072,8 @@
         this.nextNoteTime = 0;
         this.timerId = null;
         this.stageTempoBoost = 0;
-        this.isPaused = false;
+        this.playingMatch = false; // True ONLY during active match (not lobby or game over)
+        this.paused = false;
       }
 
       unlock() {
@@ -1000,7 +1085,7 @@
           this.sfxGain = this.ctx.createGain();
 
           this.masterGain.gain.value = this.volume;
-          this.bgmGain.gain.value = this.bgmEnabled ? 0.55 : 0;
+          this.bgmGain.gain.value = 0;
           this.sfxGain.gain.value = this.sfxEnabled ? 0.75 : 0;
 
           this.bgmGain.connect(this.masterGain);
@@ -1025,9 +1110,7 @@
 
       toggleBgm() {
         this.bgmEnabled = !this.bgmEnabled;
-        if (this.bgmGain && this.ctx) {
-          this.bgmGain.gain.setTargetAtTime(this.bgmEnabled ? 0.55 : 0, this.ctx.currentTime, 0.03);
-        }
+        this.syncBgmGain();
         return this.bgmEnabled;
       }
 
@@ -1039,14 +1122,33 @@
         return this.sfxEnabled;
       }
 
-      setStage(stageNum) {
-        const idx = (stageNum - 1) % this.tracks.length;
+      startMatchMusic(stageNum = 1) {
+        this.unlock();
+        this.playingMatch = true;
+        this.paused = false;
         this.stageTempoBoost = Math.min(28, (stageNum - 1) * 3);
-        this.playTrack(idx);
+        this.currentTrackIdx = (stageNum - 1) % this.tracks.length;
+        this.noteIdx = 0;
+        if (this.ctx) {
+          this.nextNoteTime = this.ctx.currentTime + 0.04;
+        }
+        this.syncBgmGain();
+        this.updateUI();
       }
 
-      playTrack(idx) {
-        this.currentTrackIdx = ((idx % this.tracks.length) + this.tracks.length) % this.tracks.length;
+      stopMatchMusic(label = '대기 중 — 게임 시작 시 음악이 재생됩니다', partLabel = 'STANDBY') {
+        this.playingMatch = false;
+        this.paused = false;
+        this.syncBgmGain();
+        document.getElementById('np-track').textContent = `♪ ${label}`;
+        document.getElementById('np-part').textContent = partLabel;
+        document.getElementById('np-progress').style.width = '0%';
+      }
+
+      setStage(stageNum) {
+        if (!this.playingMatch) return;
+        this.stageTempoBoost = Math.min(28, (stageNum - 1) * 3);
+        this.currentTrackIdx = (stageNum - 1) % this.tracks.length;
         this.noteIdx = 0;
         if (this.ctx) {
           this.nextNoteTime = this.ctx.currentTime + 0.04;
@@ -1055,20 +1157,38 @@
       }
 
       nextTrack() {
+        if (!this.playingMatch) return;
         this.unlock();
-        this.playTrack(this.currentTrackIdx + 1);
+        this.currentTrackIdx = (this.currentTrackIdx + 1) % this.tracks.length;
+        this.noteIdx = 0;
+        if (this.ctx) {
+          this.nextNoteTime = this.ctx.currentTime + 0.04;
+        }
+        this.updateUI();
       }
 
       setPaused(paused) {
-        this.isPaused = paused;
-        if (this.bgmGain && this.ctx) {
-          const target = this.bgmEnabled ? (paused ? 0.14 : 0.55) : 0;
-          this.bgmGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.05);
+        this.paused = paused;
+        this.syncBgmGain();
+      }
+
+      syncBgmGain() {
+        if (!this.bgmGain || !this.ctx) return;
+        let target = 0;
+        if (this.playingMatch && this.bgmEnabled) {
+          target = this.paused ? 0.12 : 0.55;
         }
+        this.bgmGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.04);
       }
 
       scheduler() {
-        if (!this.ctx || !this.bgmEnabled) return;
+        if (!this.ctx) return;
+        if (!this.playingMatch || !this.bgmEnabled) {
+          // Keep nextNoteTime synced so no burst happens on start
+          this.nextNoteTime = this.ctx.currentTime + 0.06;
+          return;
+        }
+
         const track = this.tracks[this.currentTrackIdx];
         const bpm = track.bpm + this.stageTempoBoost;
         const secPerBeat = 60 / bpm;
@@ -1079,7 +1199,6 @@
           this.nextNoteTime += step.d * secPerBeat;
           this.noteIdx++;
 
-          // When full song finishes, continue seamlessly with medley next track
           if (this.noteIdx >= track.notes.length) {
             this.currentTrackIdx = (this.currentTrackIdx + 1) % this.tracks.length;
             this.noteIdx = 0;
@@ -1089,7 +1208,7 @@
       }
 
       triggerClassicalStep(step, time, secPerBeat) {
-        if (!this.ctx || !this.bgmEnabled) return;
+        if (!this.ctx || !this.playingMatch || !this.bgmEnabled) return;
         const dur = Math.max(0.06, step.d * secPerBeat * 0.88);
 
         if (step.n && NOTE_FREQ[step.n]) {
@@ -1166,7 +1285,6 @@
           osc.connect(gain); gain.connect(this.sfxGain);
           osc.start(now); osc.stop(now + 0.26);
         } else if (type === 'stageup') {
-          osc.type = 'triangle';
           [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
             const o = this.ctx.createOscillator();
             const g = this.ctx.createGain();
@@ -1181,6 +1299,7 @@
       }
 
       updateUI() {
+        if (!this.playingMatch) return;
         const track = this.tracks[this.currentTrackIdx];
         const step = track.notes[Math.min(this.noteIdx, track.notes.length - 1)];
         const pct = Math.round(((this.noteIdx + 1) / track.notes.length) * 100);
@@ -1193,22 +1312,23 @@
     }
 
     // =========================================================================
-    // 3. PLAYER STATE, SRS ROTATION, T-SPIN & ATTACK/CANCELLATION ENGINE
+    // 3. PLAYER ENGINE (SRS KICKS, 3-CORNER T-SPIN, GARBAGE & OFFSET)
     // =========================================================================
     function createEmptyBoard() {
       return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
     }
 
     class PlayerEngine {
-      constructor(id, name, isHuman, botLevel = 'normal') {
-        this.id = id;
+      constructor(slotIndex, name, kind, botLevel = 'normal', peerId = null) {
+        this.slotIndex = slotIndex;
         this.name = name;
-        this.isHuman = isHuman;
+        this.kind = kind; // 'local_human' | 'remote_human' | 'bot'
         this.botLevel = botLevel;
-        this.resetMatch();
+        this.peerId = peerId;
+        this.resetState();
       }
 
-      resetMatch() {
+      resetState() {
         this.board = createEmptyBoard();
         this.bag = [];
         this.queue = [];
@@ -1222,13 +1342,14 @@
         this.b2b = false;
         this.tspinCount = 0;
         this.attackSent = 0;
-        this.incomingGarbage = 0; // queued garbage lines waiting to enter
+        this.incomingGarbage = 0;
         this.dead = false;
         this.lastMoveWasRotate = false;
         this.lastKickIndex = 0;
         this.fallTimer = 0;
         this.lockTimer = 0;
         this.aiTimer = 0;
+        this.aiPlan = null;
         this.spawnPiece();
       }
 
@@ -1300,7 +1421,6 @@
       }
 
       rotate(dir) {
-        // dir: +1 CW, -1 CCW
         if (this.dead) return false;
         const p = this.active;
         if (p.type === 'O') return false;
@@ -1373,31 +1493,25 @@
         return this.lockAndResolve();
       }
 
-      // 3-Corner Rule for T-Spin detection
       detectTSpin() {
         if (this.active.type !== 'T' || !this.lastMoveWasRotate) return null;
-        // Center of 3x3 T matrix is at (x + 1, y + 1)
         const cx = this.active.x + 1;
         const cy = this.active.y + 1;
         const corners = [
-          [cx - 1, cy - 1], // TL
-          [cx + 1, cy - 1], // TR
-          [cx - 1, cy + 1], // BL
-          [cx + 1, cy + 1]  // BR
+          [cx - 1, cy - 1],
+          [cx + 1, cy - 1],
+          [cx - 1, cy + 1],
+          [cx + 1, cy + 1]
         ];
 
         let occupied = 0;
         for (const [x, y] of corners) {
-          if (x < 0 || x >= COLS || y >= ROWS) {
-            occupied++;
-          } else if (y >= 0 && this.board[y][x] !== null) {
-            occupied++;
-          }
+          if (x < 0 || x >= COLS || y >= ROWS) occupied++;
+          else if (y >= 0 && this.board[y][x] !== null) occupied++;
         }
 
         if (occupied >= 3) {
-          const isMini = this.lastKickIndex === 4;
-          return isMini ? 'mini' : 'full';
+          return this.lastKickIndex === 4 ? 'mini' : 'full';
         }
         return null;
       }
@@ -1418,36 +1532,26 @@
           }
         }
 
-        // Clear full lines
         let cleared = 0;
         for (let r = ROWS - 1; r >= 0; r--) {
           if (this.board[r].every(cell => cell !== null)) {
             this.board.splice(r, 1);
             this.board.unshift(Array(COLS).fill(null));
             cleared++;
-            r++; // re-check shifted row
+            r++;
           }
         }
 
-        // Combo & B2B
-        if (cleared > 0) {
-          this.combo = Math.max(0, this.combo + 1);
-        } else {
-          this.combo = -1;
-        }
+        if (cleared > 0) this.combo = Math.max(0, this.combo + 1);
+        else this.combo = -1;
 
         const isDifficultClear = (tspinType !== null && cleared > 0) || cleared >= 4;
         let b2bBonus = false;
         if (cleared > 0 || tspinType !== null) {
-          if (isDifficultClear && this.b2b) {
-            b2bBonus = true;
-          }
-          if (cleared > 0) {
-            this.b2b = isDifficultClear;
-          }
+          if (isDifficultClear && this.b2b) b2bBonus = true;
+          if (cleared > 0) this.b2b = isDifficultClear;
         }
 
-        // Score & Attack calculation
         let basePoints = 0;
         let attack = 0;
         let callout = '';
@@ -1492,7 +1596,6 @@
         this.score += basePoints * this.stage;
         this.lines += cleared;
 
-        // Stage progression every 10 lines
         const nextStage = Math.floor(this.lines / 10) + 1;
         let stageChanged = false;
         if (nextStage > this.stage) {
@@ -1500,7 +1603,7 @@
           stageChanged = true;
         }
 
-        // Apply queued garbage if no lines were cleared; if lines cleared, apply remaining garbage after attack offset
+        // If no lines cleared, incoming garbage drops onto the board
         let garbageApplied = 0;
         if (cleared === 0 && this.incomingGarbage > 0) {
           garbageApplied = this.applyGarbageLines(this.incomingGarbage);
@@ -1530,7 +1633,6 @@
           this.board.push(row);
         }
 
-        // Push active piece up if overlapping
         while (this.collides(this.active.x, this.active.y, this.active.rot) && this.active.y > -4) {
           this.active.y--;
         }
@@ -1541,23 +1643,19 @@
       }
 
       getFallInterval() {
-        // Faster as stage increases
         return Math.max(0.08, 0.82 * Math.pow(0.84, this.stage - 1));
       }
 
-      // Simple smart AI move planner for Bot slots
       stepBot(dt, onResolveCallback) {
         if (this.dead) return;
-        const speed = this.botLevel === 'fast' ? 0.14 : this.botLevel === 'slow' ? 0.42 : 0.25;
+        const speed = this.botLevel === 'fast' ? 0.15 : this.botLevel === 'slow' ? 0.44 : 0.26;
         this.aiTimer += dt;
         if (this.aiTimer < speed) return;
         this.aiTimer = 0;
 
-        // Find highest-scoring placement among rotations and columns
         if (!this.aiPlan) {
           this.aiPlan = this.computeBestPlan();
         }
-
         if (this.aiPlan) {
           if (this.active.rot !== this.aiPlan.rot) {
             this.rotate(1);
@@ -1571,13 +1669,10 @@
             this.move(-1, 0);
             return;
           }
-          this.aiPlan = null;
-          const res = this.hardDrop();
-          if (res && onResolveCallback) onResolveCallback(this, res);
-        } else {
-          const res = this.hardDrop();
-          if (res && onResolveCallback) onResolveCallback(this, res);
         }
+        this.aiPlan = null;
+        const res = this.hardDrop();
+        if (res && onResolveCallback) onResolveCallback(this, res);
       }
 
       computeBestPlan() {
@@ -1592,12 +1687,11 @@
             let y = this.active.y;
             while (!this.collides(x, y + 1, rot, type)) y++;
 
-            // Evaluate landing: prefer line clears & low height, penalize holes
             let clearedSim = 0;
             let holes = 0;
             let maxHeight = 0;
-
             const sim = this.board.map(r => [...r]);
+
             for (let r = 0; r < mat.length; r++) {
               for (let c = 0; c < mat[r].length; c++) {
                 if (mat[r][c] && y + r >= 0 && y + r < ROWS && x + c >= 0 && x + c < COLS) {
@@ -1629,10 +1723,87 @@
         }
         return best;
       }
+
+      exportSnapshot() {
+        return {
+          name: this.name,
+          kind: this.kind,
+          botLevel: this.botLevel,
+          peerId: this.peerId,
+          board: this.board,
+          active: this.active,
+          score: this.score,
+          lines: this.lines,
+          stage: this.stage,
+          incomingGarbage: this.incomingGarbage,
+          dead: this.dead
+        };
+      }
+
+      applyRemoteSnapshot(snap) {
+        if (!snap) return;
+        this.name = snap.name || this.name;
+        this.board = snap.board || this.board;
+        this.active = snap.active || this.active;
+        this.score = snap.score ?? this.score;
+        this.lines = snap.lines ?? this.lines;
+        this.stage = snap.stage ?? this.stage;
+        this.incomingGarbage = snap.incomingGarbage ?? this.incomingGarbage;
+        this.dead = Boolean(snap.dead);
+      }
     }
 
     // =========================================================================
-    // 4. GAME CONTROLLER, MULTIPLAYER ATTACK OFFSET & RENDERING
+    // 4. BROADCASTCHANNEL SAME-ORIGIN ROOM SYNC + FALLBACK HELPER
+    // =========================================================================
+    class RoomSync {
+      constructor(onMessage) {
+        this.onMessage = onMessage;
+        this.channel = null;
+        this.roomCode = null;
+        this.clientId = 'c_' + Math.random().toString(36).slice(2, 9);
+      }
+
+      join(roomCode) {
+        this.leave();
+        const normalized = (roomCode || '').trim().toUpperCase();
+        if (!normalized) return false;
+        this.roomCode = normalized;
+        if ('BroadcastChannel' in window) {
+          this.channel = new BroadcastChannel('neon_tspin_room_' + normalized);
+          this.channel.onmessage = ev => {
+            const msg = ev.data;
+            if (!msg || msg.senderId === this.clientId) return;
+            this.onMessage(msg);
+          };
+        }
+        this.send('HELLO', {});
+        return true;
+      }
+
+      leave() {
+        if (this.roomCode && this.channel) {
+          this.send('LEAVE', {});
+          this.channel.close();
+        }
+        this.channel = null;
+        this.roomCode = null;
+      }
+
+      send(type, payload) {
+        if (!this.channel || !this.roomCode) return;
+        this.channel.postMessage({
+          type,
+          roomCode: this.roomCode,
+          senderId: this.clientId,
+          ts: Date.now(),
+          payload
+        });
+      }
+    }
+
+    // =========================================================================
+    // 5. GAME CONTROLLER (LOBBY, HOST START, REALTIME ATTACK & OFFSET)
     // =========================================================================
     class GameController {
       constructor() {
@@ -1645,136 +1816,418 @@
         this.nextCtx = this.nextCanvas.getContext('2d');
 
         this.bestScore = Number(localStorage.getItem('neon_tspin_best_v1') || 0);
+        this.inLobby = true;
         this.paused = false;
         this.gameOver = false;
         this.lastFrame = performance.now();
+        this.lastBroadcast = 0;
 
-        this.slotConfigs = [
-          { enabled: true, name: 'PLAYER 1 (YOU)', isHuman: true, botLevel: 'normal' },
-          { enabled: true, name: 'BOT ALPHA', isHuman: false, botLevel: 'normal' },
-          { enabled: true, name: 'BOT BETA', isHuman: false, botLevel: 'slow' },
-          { enabled: true, name: 'BOT OMEGA', isHuman: false, botLevel: 'fast' }
+        this.sync = new RoomSync(msg => this.handleRoomMessage(msg));
+
+        // Slot 0 is self; Slots 1~3 can hold remote humans or AI bots or empty
+        this.slots = [
+          { active: true, kind: 'local_human', name: 'PLAYER 1', botLevel: 'normal', peerId: this.sync.clientId },
+          { active: false, kind: 'empty', name: '빈 슬롯', botLevel: 'normal', peerId: null },
+          { active: false, kind: 'empty', name: '빈 슬롯', botLevel: 'normal', peerId: null },
+          { active: false, kind: 'empty', name: '빈 슬롯', botLevel: 'normal', peerId: null }
         ];
 
+        this.players = [];
+        this.mainPlayer = null;
+        this.entryLogs = ['방 코드로 접속하거나 AI 봇을 추가해 대기하세요.'];
+
+        this.applyUrlRoomIfPresent();
+        this.rebuildPlayers(false);
         this.renderLobbyUI();
-        this.buildPlayersFromLobby();
         this.bindEvents();
-        this.audio.updateUI();
+        this.audio.stopMatchMusic();
+
         requestAnimationFrame(ts => this.loop(ts));
+      }
+
+      applyUrlRoomIfPresent() {
+        const params = new URLSearchParams(window.location.search);
+        const r = params.get('room');
+        if (r) {
+          document.getElementById('room-code-input').value = r.toUpperCase();
+          this.joinRoom(r.toUpperCase());
+        }
+      }
+
+      getNickname() {
+        const raw = document.getElementById('nickname-input').value.trim();
+        return raw || 'PLAYER 1';
+      }
+
+      createRoom() {
+        this.audio.unlock();
+        let code = document.getElementById('room-code-input').value.trim().toUpperCase();
+        if (!code) {
+          code = 'ROOM' + Math.floor(1000 + Math.random() * 9000);
+          document.getElementById('room-code-input').value = code;
+        }
+        this.joinRoom(code);
+
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', code);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url.toString()).then(() => {
+            this.pushLog(`방 [${code}] 생성 완료 — 초대 링크가 복사되었습니다.`);
+          }).catch(() => {
+            this.pushLog(`방 [${code}] 생성 완료 — 주소창 링크를 공유하세요.`);
+          });
+        } else {
+          this.pushLog(`방 [${code}] 생성 완료 — 주소창 링크를 공유하세요.`);
+        }
+      }
+
+      joinRoom(code) {
+        const norm = (code || '').trim().toUpperCase();
+        if (!norm) {
+          alert('방 코드를 입력하거나 [방 만들기]를 눌러주세요.');
+          return;
+        }
+        this.slots[0].name = this.getNickname();
+        this.slots[0].peerId = this.sync.clientId;
+        this.sync.join(norm);
+
+        document.getElementById('conn-badge').textContent = `방 연결됨: ${norm}`;
+        document.getElementById('conn-badge').classList.remove('warn');
+        document.getElementById('btn-leave-room').style.display = 'inline-block';
+        this.pushLog(`${this.slots[0].name} 님이 [${norm}] 방에 입장했습니다.`);
+        this.renderLobbyUI();
+      }
+
+      leaveRoom() {
+        const prev = this.sync.roomCode;
+        this.sync.leave();
+        // Remove remote players when leaving room
+        for (let i = 1; i < 4; i++) {
+          if (this.slots[i].kind === 'remote_human') {
+            this.slots[i] = { active: false, kind: 'empty', name: '빈 슬롯', botLevel: 'normal', peerId: null };
+          }
+        }
+        document.getElementById('conn-badge').textContent = '오프라인 대기 (방 코드로 실시간 대전 가능)';
+        document.getElementById('conn-badge').classList.add('warn');
+        document.getElementById('btn-leave-room').style.display = 'none';
+        if (prev) this.pushLog(`[${prev}] 방에서 나왔습니다.`);
+        this.rebuildPlayers(false);
+        this.renderLobbyUI();
+      }
+
+      handleRoomMessage(msg) {
+        const { type, senderId, payload } = msg;
+
+        if (type === 'HELLO' || type === 'STATE') {
+          let slotIdx = this.slots.findIndex(s => s.peerId === senderId);
+          if (slotIdx === -1) {
+            slotIdx = this.slots.findIndex((s, idx) => idx > 0 && !s.active);
+            if (slotIdx === -1) return;
+            this.slots[slotIdx] = {
+              active: true,
+              kind: 'remote_human',
+              name: payload.name || `PLAYER ${slotIdx + 1}`,
+              botLevel: 'normal',
+              peerId: senderId
+            };
+            this.pushLog(`${this.slots[slotIdx].name} 님이 방에 입장했습니다!`);
+            this.rebuildPlayers(false);
+            this.renderLobbyUI();
+            this.highlightSlot(slotIdx);
+          }
+
+          if (payload.name && this.slots[slotIdx].name !== payload.name) {
+            this.slots[slotIdx].name = payload.name;
+            this.renderLobbyUI();
+          }
+
+          const targetPlayer = this.players.find(p => p.peerId === senderId);
+          if (targetPlayer && payload.snapshot) {
+            targetPlayer.applyRemoteSnapshot(payload.snapshot);
+          }
+
+          if (type === 'HELLO') {
+            this.broadcastState();
+          }
+        } else if (type === 'LEAVE') {
+          const slotIdx = this.slots.findIndex(s => s.peerId === senderId);
+          if (slotIdx > 0) {
+            const leftName = this.slots[slotIdx].name;
+            this.slots[slotIdx] = { active: false, kind: 'empty', name: '빈 슬롯', botLevel: 'normal', peerId: null };
+            this.pushLog(`${leftName} 님이 퇴장했습니다.`);
+            this.rebuildPlayers(false);
+            this.renderLobbyUI();
+          }
+        } else if (type === 'ATTACK') {
+          // Remote player sent attack lines to the room; offset against my incomingGarbage first!
+          if (payload.targetPeerId === this.sync.clientId && payload.lines > 0 && !this.inLobby && !this.gameOver) {
+            this.receiveExternalAttack(payload.lines, payload.fromName || '상대');
+          }
+        } else if (type === 'START_MATCH') {
+          this.pushLog(`${payload.hostName || '방장'} 님이 게임을 시작했습니다!`);
+          this.startMatch(true);
+        } else if (type === 'BACK_LOBBY') {
+          this.returnToLobby(true);
+        }
+      }
+
+      broadcastState() {
+        if (!this.sync.roomCode) return;
+        this.sync.send('STATE', {
+          name: this.getNickname(),
+          snapshot: this.mainPlayer ? this.mainPlayer.exportSnapshot() : null
+        });
+      }
+
+      addBotSlot() {
+        this.audio.unlock();
+        const emptyIdx = this.slots.findIndex((s, i) => i > 0 && !s.active);
+        if (emptyIdx === -1) {
+          this.pushLog('최대 4인 슬롯까지 모두 사용 중입니다.');
+          return;
+        }
+        const botNames = ['BOT ALPHA', 'BOT BETA', 'BOT OMEGA'];
+        this.slots[emptyIdx] = {
+          active: true,
+          kind: 'bot',
+          name: botNames[emptyIdx - 1] || `BOT ${emptyIdx}`,
+          botLevel: 'normal',
+          peerId: null
+        };
+        this.pushLog(`${this.slots[emptyIdx].name} (AI 봇) 추가됨`);
+        this.rebuildPlayers(false);
+        this.renderLobbyUI();
+        this.highlightSlot(emptyIdx);
+      }
+
+      removeBotSlot() {
+        this.audio.unlock();
+        for (let i = 3; i >= 1; i--) {
+          if (this.slots[i].active && this.slots[i].kind === 'bot') {
+            const removed = this.slots[i].name;
+            this.slots[i] = { active: false, kind: 'empty', name: '빈 슬롯', botLevel: 'normal', peerId: null };
+            this.pushLog(`${removed} (AI 봇) 제거됨`);
+            this.rebuildPlayers(false);
+            this.renderLobbyUI();
+            return;
+          }
+        }
+        this.pushLog('제거할 AI 봇이 없습니다.');
+      }
+
+      highlightSlot(idx) {
+        const grid = document.getElementById('slots-grid');
+        const card = grid.children[idx];
+        if (!card) return;
+        card.classList.remove('just-joined');
+        void card.offsetWidth;
+        card.classList.add('just-joined');
+      }
+
+      pushLog(text) {
+        this.entryLogs.unshift(text);
+        if (this.entryLogs.length > 5) this.entryLogs.pop();
+        const box = document.getElementById('entry-log');
+        box.innerHTML = '<span>입장/방 로그:</span>' + this.entryLogs.map(t => `<span class="entry-chip">${t}</span>`).join('');
+      }
+
+      rebuildPlayers(keepScores = false) {
+        this.slots[0].name = this.getNickname();
+        this.slots[0].peerId = this.sync.clientId;
+
+        const nextPlayers = [];
+        this.slots.forEach((s, idx) => {
+          if (!s.active || s.kind === 'empty') return;
+          const prev = this.players.find(p => p.slotIndex === idx && p.kind === s.kind);
+          const pe = new PlayerEngine(idx, s.name, s.kind, s.botLevel, s.peerId);
+          if (keepScores && prev && s.kind === 'local_human') {
+            pe.board = prev.board;
+            pe.active = prev.active;
+            pe.queue = prev.queue;
+            pe.holdType = prev.holdType;
+            pe.score = prev.score;
+            pe.lines = prev.lines;
+            pe.stage = prev.stage;
+          }
+          nextPlayers.push(pe);
+        });
+
+        this.players = nextPlayers;
+        this.mainPlayer = this.players[0] || new PlayerEngine(0, this.getNickname(), 'local_human', 'normal', this.sync.clientId);
+        this.syncStatsUI();
       }
 
       renderLobbyUI() {
         const grid = document.getElementById('slots-grid');
         grid.innerHTML = '';
 
-        this.slotConfigs.forEach((cfg, idx) => {
+        this.slots.forEach((s, idx) => {
           const card = document.createElement('div');
-          card.className = 'slot-card';
+          card.className = 'slot-card' + (s.active ? ' joined' : '');
 
           const top = document.createElement('div');
           top.className = 'slot-header';
-          top.innerHTML = `<span>SLOT ${idx + 1}</span><span>${idx === 0 ? 'MAIN' : cfg.enabled ? 'ACTIVE' : 'OFF'}</span>`;
+          const roleText = idx === 0 ? '나 (1P)' : s.kind === 'remote_human' ? '원격 참가자' : s.kind === 'bot' ? 'AI 봇' : '비어 있음';
+          top.innerHTML = `<span>SLOT ${idx + 1} · ${roleText}</span>`;
+
+          const badge = document.createElement('span');
+          badge.className = 'badge-status ' + (s.active ? 'ready' : 'empty');
+          badge.textContent = s.active ? (this.inLobby ? '대기 중' : '참가 중') : '빈 슬롯';
+          top.appendChild(badge);
 
           const ctrl = document.createElement('div');
           ctrl.className = 'slot-controls';
 
-          const modeSel = document.createElement('select');
-          if (idx === 0) {
-            modeSel.innerHTML = `<option value="human">인간 플레이어 (1P)</option><option value="bot">AI 봇 관전</option>`;
-            modeSel.value = cfg.isHuman ? 'human' : 'bot';
-          } else {
-            modeSel.innerHTML = `<option value="bot">AI 봇</option><option value="off">비참여 (빈 슬롯)</option>`;
-            modeSel.value = cfg.enabled ? 'bot' : 'off';
+          const nameSpan = document.createElement('span');
+          nameSpan.style.cssText = 'flex:1; font-size:0.82rem; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
+          nameSpan.textContent = s.active ? s.name : '참가자 대기 중...';
+          ctrl.appendChild(nameSpan);
+
+          if (idx > 0 && s.active && s.kind === 'bot') {
+            const lvlSel = document.createElement('select');
+            lvlSel.innerHTML = `<option value="slow">초급</option><option value="normal">일반</option><option value="fast">고속</option>`;
+            lvlSel.value = s.botLevel;
+            lvlSel.style.width = '72px';
+            lvlSel.addEventListener('change', () => {
+              s.botLevel = lvlSel.value;
+              this.rebuildPlayers(false);
+            });
+            ctrl.appendChild(lvlSel);
+
+            const delBtn = document.createElement('button');
+            delBtn.textContent = '빼기';
+            delBtn.className = 'danger';
+            delBtn.style.padding = '4px 8px';
+            delBtn.addEventListener('click', () => {
+              this.slots[idx] = { active: false, kind: 'empty', name: '빈 슬롯', botLevel: 'normal', peerId: null };
+              this.pushLog(`${s.name} 슬롯을 비웠습니다.`);
+              this.rebuildPlayers(false);
+              this.renderLobbyUI();
+            });
+            ctrl.appendChild(delBtn);
           }
-          modeSel.addEventListener('change', () => {
-            if (idx === 0) {
-              cfg.enabled = true;
-              cfg.isHuman = modeSel.value === 'human';
-            } else {
-              cfg.enabled = modeSel.value !== 'off';
-              cfg.isHuman = false;
-            }
-            this.renderLobbyUI();
-          });
 
-          const lvlSel = document.createElement('select');
-          lvlSel.innerHTML = `<option value="slow">초급 봇</option><option value="normal">일반 봇</option><option value="fast">고속 봇</option>`;
-          lvlSel.value = cfg.botLevel;
-          lvlSel.disabled = !cfg.enabled || cfg.isHuman;
-          lvlSel.addEventListener('change', () => {
-            cfg.botLevel = lvlSel.value;
-          });
-
-          ctrl.appendChild(modeSel);
-          ctrl.appendChild(lvlSel);
           card.appendChild(top);
           card.appendChild(ctrl);
           grid.appendChild(card);
         });
       }
 
-      buildPlayersFromLobby() {
-        this.players = [];
-        this.slotConfigs.forEach((cfg, idx) => {
-          if (!cfg.enabled) return;
-          const label = idx === 0
-            ? (cfg.isHuman ? 'PLAYER 1 (YOU)' : 'BOT 1 (AUTO)')
-            : `${cfg.name} (${cfg.botLevel.toUpperCase()})`;
-          this.players.push(new PlayerEngine(idx + 1, label, cfg.isHuman, cfg.botLevel));
-        });
-        if (this.players.length === 0) {
-          this.players.push(new PlayerEngine(1, 'PLAYER 1 (YOU)', true, 'normal'));
+      // Start game: enables fall loop + starts classical BGM
+      startMatch(fromRemote = false) {
+        this.audio.unlock();
+        if (!fromRemote && this.sync.roomCode) {
+          this.sync.send('START_MATCH', { hostName: this.getNickname() });
         }
-        this.mainPlayer = this.players[0];
+        this.rebuildPlayers(false);
+        this.inLobby = false;
         this.paused = false;
         this.gameOver = false;
-        this.hideModal();
-        this.audio.setStage(1);
+        document.getElementById('btn-pause').disabled = false;
+        document.getElementById('modal-backdrop').classList.remove('open');
+        document.getElementById('modal-resume').style.display = 'none';
+        document.getElementById('modal-start').style.display = 'inline-block';
+
+        this.audio.startMatchMusic(1);
+        this.showStageBanner('GAME START · STAGE 1');
         this.syncStatsUI();
+        this.broadcastState();
       }
 
-      // Attack & Offset resolution: if attacker has incomingGarbage, it cancels out first!
+      // Return to lobby: stops BGM, waits for start
+      returnToLobby(fromRemote = false) {
+        if (!fromRemote && this.sync.roomCode) {
+          this.sync.send('BACK_LOBBY', {});
+        }
+        this.inLobby = true;
+        this.paused = false;
+        this.gameOver = false;
+        document.getElementById('btn-pause').disabled = true;
+        this.rebuildPlayers(false);
+        this.audio.stopMatchMusic('대기 중 — 게임 시작 시 음악이 재생됩니다', 'STANDBY');
+
+        document.getElementById('modal-title').textContent = '대기실 (LOBBY)';
+        document.getElementById('modal-desc').innerHTML =
+          '참가자 입장 및 AI 봇 구성을 확인한 뒤 <strong>▶ 게임 시작</strong>을 누르면<br />음악과 함께 실시간 대전이 시작됩니다.';
+        document.getElementById('modal-start').style.display = 'inline-block';
+        document.getElementById('modal-resume').style.display = 'none';
+        document.getElementById('modal-backdrop').classList.add('open');
+        this.renderLobbyUI();
+      }
+
+      // End game: stops BGM immediately as requested
+      endGame(title, desc) {
+        this.gameOver = true;
+        document.getElementById('btn-pause').disabled = true;
+        this.audio.stopMatchMusic('게임 종료 — 음악이 정지되었습니다', 'FINISHED');
+
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-desc').innerHTML = desc;
+        document.getElementById('modal-resume').style.display = 'none';
+        document.getElementById('modal-start').textContent = '▶ 다시 시작';
+        document.getElementById('modal-start').style.display = 'inline-block';
+        document.getElementById('modal-backdrop').classList.add('open');
+        this.broadcastState();
+      }
+
+      // Attack & Offset resolution: cancel against own incomingGarbage first!
       handleAttackGenerated(attacker, rawAttack) {
         if (rawAttack <= 0) return;
         let remainingAtk = rawAttack;
 
-        // Cancel against attacker's own incoming garbage queue first (classic offset)
         if (attacker.incomingGarbage > 0) {
           const cancelled = Math.min(attacker.incomingGarbage, remainingAtk);
           attacker.incomingGarbage -= cancelled;
           remainingAtk -= cancelled;
+          if (attacker === this.mainPlayer && cancelled > 0) {
+            this.showActionCallout(`${cancelled}줄 상쇄(OFFSET)!`);
+          }
         }
 
         if (remainingAtk <= 0) return;
 
-        const targets = this.players.filter(p => p.id !== attacker.id && !p.dead);
-        if (targets.length === 0) return;
-
         attacker.attackSent += remainingAtk;
-        targets.forEach(t => {
+
+        // Local living opponents
+        const localTargets = this.players.filter(p => p !== attacker && p.kind !== 'remote_human' && !p.dead);
+        localTargets.forEach(t => {
           t.incomingGarbage += remainingAtk;
         });
+
+        // If I am the attacker in a room, send attack to remote participants
+        if (attacker === this.mainPlayer && this.sync.roomCode) {
+          this.slots.forEach((s, idx) => {
+            if (idx > 0 && s.active && s.kind === 'remote_human' && s.peerId) {
+              this.sync.send('ATTACK', {
+                targetPeerId: s.peerId,
+                fromName: this.getNickname(),
+                lines: remainingAtk
+              });
+            }
+          });
+        }
+      }
+
+      receiveExternalAttack(lines, fromName) {
+        if (!this.mainPlayer || this.mainPlayer.dead) return;
+        this.mainPlayer.incomingGarbage += lines;
+        this.showActionCallout(`${fromName} 공격 +${lines}줄!`);
+        this.syncStatsUI();
       }
 
       onPlayerResolved(player, res) {
-        if (!res) return;
+        if (!res || this.inLobby || this.gameOver) return;
 
         if (res.attack > 0) {
           this.handleAttackGenerated(player, res.attack);
         }
 
         if (player === this.mainPlayer) {
-          if (res.tspinType) {
-            this.audio.playSfx('tspin');
-          } else if (res.cleared > 0) {
-            this.audio.playSfx('clear');
-          } else {
-            this.audio.playSfx('lock');
-          }
+          if (res.tspinType) this.audio.playSfx('tspin');
+          else if (res.cleared > 0) this.audio.playSfx('clear');
+          else this.audio.playSfx('lock');
 
-          if (res.callout) {
-            this.showActionCallout(res.callout);
-          }
+          if (res.callout) this.showActionCallout(res.callout);
 
           if (res.stageChanged) {
             this.audio.playSfx('stageup');
@@ -1786,6 +2239,7 @@
             this.bestScore = this.mainPlayer.score;
             localStorage.setItem('neon_tspin_best_v1', String(this.bestScore));
           }
+          this.broadcastState();
         }
 
         this.checkMatchEnd();
@@ -1798,20 +2252,21 @@
 
         if (isMultiplayer) {
           if (alive.length <= 1 || this.mainPlayer.dead) {
-            this.gameOver = true;
             const winner = alive[0];
             const title = this.mainPlayer.dead
               ? 'KO! 패배했습니다'
-              : (winner && winner.id === this.mainPlayer.id ? 'VICTORY! 우승!' : 'MATCH OVER');
+              : (winner && winner === this.mainPlayer ? 'VICTORY! 우승!' : 'MATCH OVER');
             const desc = winner
               ? `승자: ${winner.name} · 내 점수: ${this.mainPlayer.score.toLocaleString()}`
               : `최종 점수: ${this.mainPlayer.score.toLocaleString()}`;
-            this.showModal(title, desc);
+            this.endGame(title, desc);
           }
         } else {
           if (this.mainPlayer.dead) {
-            this.gameOver = true;
-            this.showModal('GAME OVER', `최종 점수: ${this.mainPlayer.score.toLocaleString()} · 스테이지 ${this.mainPlayer.stage}`);
+            this.endGame(
+              'GAME OVER',
+              `최종 점수: ${this.mainPlayer.score.toLocaleString()} · 스테이지 ${this.mainPlayer.stage}`
+            );
           }
         }
       }
@@ -1832,25 +2287,18 @@
         this._stageTimer = setTimeout(() => el.classList.remove('show'), 1600);
       }
 
-      showModal(title, desc) {
-        document.getElementById('modal-title').textContent = title;
-        document.getElementById('modal-desc').textContent = desc;
-        document.getElementById('modal-resume').style.display = this.gameOver ? 'none' : 'inline-block';
-        document.getElementById('modal-backdrop').classList.add('open');
-      }
-
-      hideModal() {
-        document.getElementById('modal-backdrop').classList.remove('open');
-      }
-
       togglePause() {
-        if (this.gameOver) return;
+        if (this.inLobby || this.gameOver) return;
         this.paused = !this.paused;
         this.audio.setPaused(this.paused);
         if (this.paused) {
-          this.showModal('PAUSED', '게임이 일시정지되었습니다.');
+          document.getElementById('modal-title').textContent = 'PAUSED';
+          document.getElementById('modal-desc').textContent = '게임이 일시정지되었습니다.';
+          document.getElementById('modal-start').style.display = 'none';
+          document.getElementById('modal-resume').style.display = 'inline-block';
+          document.getElementById('modal-backdrop').classList.add('open');
         } else {
-          this.hideModal();
+          document.getElementById('modal-backdrop').classList.remove('open');
           this.lastFrame = performance.now();
         }
       }
@@ -1859,11 +2307,11 @@
         const dt = Math.min(0.1, (now - this.lastFrame) / 1000);
         this.lastFrame = now;
 
-        if (!this.paused && !this.gameOver) {
+        if (!this.inLobby && !this.paused && !this.gameOver) {
           for (const p of this.players) {
-            if (p.dead) continue;
+            if (p.dead || p.kind === 'remote_human') continue;
 
-            if (!p.isHuman) {
+            if (p.kind === 'bot') {
               p.stepBot(dt, (pl, res) => this.onPlayerResolved(pl, res));
             }
 
@@ -1881,6 +2329,11 @@
                 p.lockTimer = 0;
               }
             }
+          }
+
+          if (now - this.lastBroadcast > 180) {
+            this.lastBroadcast = now;
+            this.broadcastState();
           }
         }
 
@@ -1909,39 +2362,31 @@
         const ctx = this.mainCtx;
         ctx.clearRect(0, 0, this.mainCanvas.width, this.mainCanvas.height);
 
-        // Subtle grid
         ctx.strokeStyle = 'rgba(255,255,255,0.04)';
         ctx.lineWidth = 1;
         for (let r = 1; r < ROWS; r++) {
-          ctx.beginPath();
-          ctx.moveTo(0, r * CELL);
-          ctx.lineTo(COLS * CELL, r * CELL);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, r * CELL); ctx.lineTo(COLS * CELL, r * CELL); ctx.stroke();
         }
         for (let c = 1; c < COLS; c++) {
-          ctx.beginPath();
-          ctx.moveTo(c * CELL, 0);
-          ctx.lineTo(c * CELL, ROWS * CELL);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(c * CELL, 0); ctx.lineTo(c * CELL, ROWS * CELL); ctx.stroke();
         }
 
         const p = this.mainPlayer;
-        // Locked board
+        if (!p) return;
+
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
-            const cell = p.board[r][c];
-            if (cell) {
-              this.drawCell(ctx, c * CELL, r * CELL, CELL, cell, 1);
+            if (p.board[r][c]) {
+              this.drawCell(ctx, c * CELL, r * CELL, CELL, p.board[r][c], 1);
             }
           }
         }
 
-        if (!p.dead && p.active) {
+        if (!this.inLobby && !p.dead && p.active) {
           const mat = p.getMatrix(p.active.type, p.active.rot);
           const color = PIECE_COLORS[p.active.type];
           const ghostY = p.getGhostY();
 
-          // Ghost piece
           for (let r = 0; r < mat.length; r++) {
             for (let c = 0; c < mat[r].length; c++) {
               if (!mat[r][c]) continue;
@@ -1958,7 +2403,6 @@
             }
           }
 
-          // Active piece
           for (let r = 0; r < mat.length; r++) {
             for (let c = 0; c < mat[r].length; c++) {
               if (!mat[r][c]) continue;
@@ -1974,20 +2418,16 @@
 
       drawMiniPiece(ctx, canvas, type) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        if (!type) return;
+        if (!type || this.inLobby) return;
         const mat = PIECE_SHAPES[type][0];
         const color = PIECE_COLORS[type];
         const sz = 16;
-        const w = mat[0].length * sz;
-        const h = mat.length * sz;
-        const ox = Math.floor((canvas.width - w) / 2);
-        const oy = Math.floor((canvas.height - h) / 2);
+        const ox = Math.floor((canvas.width - mat[0].length * sz) / 2);
+        const oy = Math.floor((canvas.height - mat.length * sz) / 2);
 
         for (let r = 0; r < mat.length; r++) {
           for (let c = 0; c < mat[r].length; c++) {
-            if (mat[r][c]) {
-              this.drawCell(ctx, ox + c * sz, oy + r * sz, sz, color, 1);
-            }
+            if (mat[r][c]) this.drawCell(ctx, ox + c * sz, oy + r * sz, sz, color, 1);
           }
         }
       }
@@ -1995,6 +2435,7 @@
       drawNextQueue() {
         const ctx = this.nextCtx;
         ctx.clearRect(0, 0, this.nextCanvas.width, this.nextCanvas.height);
+        if (this.inLobby || !this.mainPlayer) return;
         const types = this.mainPlayer.queue.slice(0, 4);
         const sz = 14;
 
@@ -2007,9 +2448,7 @@
 
           for (let r = 0; r < mat.length; r++) {
             for (let c = 0; c < mat[r].length; c++) {
-              if (mat[r][c]) {
-                this.drawCell(ctx, ox + c * sz, oy + r * sz, sz, color, 1);
-              }
+              if (mat[r][c]) this.drawCell(ctx, ox + c * sz, oy + r * sz, sz, color, 1);
             }
           }
         });
@@ -2017,16 +2456,17 @@
 
       drawOpponents() {
         const grid = document.getElementById('opponents-grid');
+        const activeCount = this.players.length;
         const aliveCount = this.players.filter(p => !p.dead).length;
-        document.getElementById('match-status-text').textContent = `생존: ${aliveCount} / ${this.players.length}`;
+        document.getElementById('match-status-text').textContent = this.inLobby
+          ? `참가 대기: ${activeCount}인`
+          : `생존: ${aliveCount} / ${activeCount}`;
 
-        // Rebuild mini-cards if count changed
         if (grid.children.length !== this.players.length) {
           grid.innerHTML = '';
           this.players.forEach(p => {
             const box = document.createElement('div');
             box.className = 'opp-box';
-            box.dataset.pid = String(p.id);
             box.innerHTML = `
               <div class="opp-header">
                 <span>${p.name}</span>
@@ -2034,8 +2474,8 @@
               </div>
               <canvas class="mini-canvas" width="90" height="180"></canvas>
               <div class="opp-meta">
-                <span class="opp-score">0</span>
-                <span class="opp-st">KO</span>
+                <span class="opp-score">0점</span>
+                <span class="opp-st">대기</span>
               </div>
             `;
             grid.appendChild(box);
@@ -2046,15 +2486,18 @@
           const box = grid.children[i];
           if (!box) return;
           box.classList.toggle('ko', p.dead);
+          box.querySelector('.opp-header span').textContent = p.name;
           box.querySelector('.opp-incoming').textContent = p.incomingGarbage > 0 ? `+${p.incomingGarbage}줄` : '';
           box.querySelector('.opp-score').textContent = `${p.score.toLocaleString()}점`;
-          box.querySelector('.opp-st').textContent = p.dead ? 'KO' : `St.${p.stage}`;
+          box.querySelector('.opp-st').textContent = this.inLobby ? '대기' : (p.dead ? 'KO' : `St.${p.stage}`);
 
           const cnv = box.querySelector('canvas');
           const ctx = cnv.getContext('2d');
           const cw = cnv.width / COLS;
           const ch = cnv.height / ROWS;
           ctx.clearRect(0, 0, cnv.width, cnv.height);
+
+          if (this.inLobby) return;
 
           for (let r = 0; r < ROWS; r++) {
             for (let c = 0; c < COLS; c++) {
@@ -2082,6 +2525,7 @@
 
       syncStatsUI() {
         const p = this.mainPlayer;
+        if (!p) return;
         const intoStage = 10 - (p.lines % 10);
         document.getElementById('stat-stage').textContent = String(p.stage);
         document.getElementById('stat-lines-to-stage').textContent = `다음까지 ${intoStage}줄`;
@@ -2098,10 +2542,10 @@
       }
 
       performHumanAction(act) {
-        if (this.paused || this.gameOver) return;
+        if (this.inLobby || this.paused || this.gameOver) return;
         this.audio.unlock();
         const p = this.mainPlayer;
-        if (!p.isHuman || p.dead) return;
+        if (!p || p.kind !== 'local_human' || p.dead) return;
 
         if (act === 'left') {
           if (p.move(-1, 0)) this.audio.playSfx('move');
@@ -2130,6 +2574,7 @@
 
       bindEvents() {
         window.addEventListener('keydown', e => {
+          if (document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
           if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space'].includes(e.code)) {
             e.preventDefault();
           }
@@ -2176,43 +2621,25 @@
         document.getElementById('btn-pause').addEventListener('click', () => this.togglePause());
         document.getElementById('modal-resume').addEventListener('click', () => this.togglePause());
 
-        document.getElementById('btn-restart').addEventListener('click', () => {
+        document.getElementById('btn-start-match').addEventListener('click', () => this.startMatch(false));
+        document.getElementById('modal-start').addEventListener('click', () => this.startMatch(false));
+        document.getElementById('btn-back-lobby').addEventListener('click', () => this.returnToLobby(false));
+
+        document.getElementById('btn-add-bot').addEventListener('click', () => this.addBotSlot());
+        document.getElementById('btn-remove-bot').addEventListener('click', () => this.removeBotSlot());
+
+        document.getElementById('btn-create-room').addEventListener('click', () => this.createRoom());
+        document.getElementById('btn-join-room').addEventListener('click', () => {
           this.audio.unlock();
-          this.buildPlayersFromLobby();
+          this.joinRoom(document.getElementById('room-code-input').value);
         });
+        document.getElementById('btn-leave-room').addEventListener('click', () => this.leaveRoom());
 
-        document.getElementById('modal-restart').addEventListener('click', () => {
-          this.audio.unlock();
-          this.buildPlayersFromLobby();
-        });
-
-        document.getElementById('preset-1p').addEventListener('click', () => {
-          this.slotConfigs[0].enabled = true;
-          this.slotConfigs[0].isHuman = true;
-          for (let i = 1; i < 4; i++) this.slotConfigs[i].enabled = false;
+        document.getElementById('nickname-input').addEventListener('change', () => {
+          this.slots[0].name = this.getNickname();
+          this.rebuildPlayers(true);
           this.renderLobbyUI();
-          this.buildPlayersFromLobby();
-        });
-
-        document.getElementById('preset-2p').addEventListener('click', () => {
-          this.slotConfigs[0].enabled = true;
-          this.slotConfigs[0].isHuman = true;
-          this.slotConfigs[1].enabled = true;
-          for (let i = 2; i < 4; i++) this.slotConfigs[i].enabled = false;
-          this.renderLobbyUI();
-          this.buildPlayersFromLobby();
-        });
-
-        document.getElementById('preset-4p').addEventListener('click', () => {
-          for (let i = 0; i < 4; i++) this.slotConfigs[i].enabled = true;
-          this.slotConfigs[0].isHuman = true;
-          this.renderLobbyUI();
-          this.buildPlayersFromLobby();
-        });
-
-        document.getElementById('btn-apply-match').addEventListener('click', () => {
-          this.audio.unlock();
-          this.buildPlayersFromLobby();
+          this.broadcastState();
         });
       }
     }
