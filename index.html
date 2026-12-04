@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEON T-SPIN & BATTLE TETRIS — ONLINE ROOM EDITION</title>
+  <title>NEON T-SPIN & BATTLE TETRIS — HOST ROOM & CLASSICAL EDITION</title>
   <style>
     :root {
       --bg-dark: #070913;
@@ -238,6 +238,12 @@
       background: rgba(251, 191, 36, 0.14);
       border-color: rgba(251, 191, 36, 0.4);
       color: #fde68a;
+    }
+
+    .room-pill.host {
+      background: rgba(168, 85, 247, 0.2);
+      border-color: rgba(168, 85, 247, 0.5);
+      color: #f3e8ff;
     }
 
     .lobby-top {
@@ -674,11 +680,11 @@
 <body>
   <!-- TOP BAR -->
   <header class="topbar">
-    <div class="brand-title">NEON T-SPIN BATTLE TETRIS · ONLINE ROOM</div>
+    <div class="brand-title">NEON T-SPIN BATTLE TETRIS · HOST ROOM EDITION</div>
 
     <div class="now-playing">
       <div class="np-header">
-        <span id="np-track" class="np-track">♪ 대기 중 — 게임 시작 시 음악이 재생됩니다</span>
+        <span id="np-track" class="np-track">♪ 대기 중 — 방장이 게임 시작 시 음악이 재생됩니다</span>
         <span id="np-part" class="np-part">STANDBY</span>
       </div>
       <div class="np-progress-wrap">
@@ -692,7 +698,7 @@
       <button id="btn-next-track" title="다음 클래식 곡으로 전환">⏭ 다음 곡</button>
       <div class="vol-box">
         <span>VOL</span>
-        <input id="vol-slider" type="range" min="0" max="100" value="45" />
+        <input id="vol-slider" type="range" min="0" max="100" value="55" />
       </div>
       <button id="btn-pause" disabled>일시정지 (P)</button>
       <button id="btn-start-match" class="success">▶ 게임 시작</button>
@@ -704,6 +710,7 @@
     <div class="room-bar">
       <div class="room-group">
         <span id="conn-badge" class="room-pill warn">오프라인 대기 (방 코드로 실시간 대전 가능)</span>
+        <span id="host-badge" class="room-pill host">방장 권한 (HOST)</span>
         <label style="font-size:0.78rem; color:var(--muted);">내 닉네임</label>
         <input id="nickname-input" type="text" value="PLAYER 1" maxlength="14" style="width:110px;" />
         <label style="font-size:0.78rem; color:var(--muted);">방 코드</label>
@@ -723,7 +730,7 @@
     <div class="lobby-top">
       <div class="lobby-title">1~4인 슬롯 (원격 참가자 · AI 봇 · 빈 슬롯 자유 구성 / 실시간 공격 &amp; 줄 수 상쇄)</div>
       <div id="role-hint" style="font-size:0.76rem; color:var(--amber); font-weight:700;">
-        대기실에서 인원을 확인한 뒤 [▶ 게임 시작]을 누르면 음악과 함께 시작됩니다.
+        방장이 [▶ 게임 시작]을 누르면 방 전체가 함께 시작되고 클래식 음악이 나옵니다.
       </div>
     </div>
 
@@ -781,7 +788,7 @@
             <div id="modal-title" class="modal-title">대기실 (LOBBY)</div>
             <div id="modal-desc" class="modal-desc">
               같은 방 코드를 입력하거나 링크로 접속한 사람들과 함께 입장할 수 있습니다.<br />
-              인원을 확인한 뒤 <strong>게임 시작</strong>을 누르세요.
+              방장이 <strong>게임 시작</strong>을 누르면 시작됩니다.
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
               <button id="modal-start" class="success">▶ 게임 시작</button>
@@ -829,11 +836,11 @@
       </section>
 
       <section class="help-card">
-        <div><strong>깃허브 공유 &amp; 실시간 대전 안내</strong></div>
+        <div><strong>방장 시작 &amp; 실시간 대전 안내</strong></div>
         <div>
-          1. 방장이 <strong>방 만들기 &amp; 링크 복사</strong>를 누른 뒤, 생성된 링크(<code>?room=방코드</code>)나 방 코드를 친구에게 공유하세요.<br />
-          2. 친구가 같은 주소로 들어와 방 코드를 입력하고 <strong>방 입장하기</strong>를 누르면 같은 방 대기실 슬롯에 입장합니다.<br />
-          3. <strong>게임 시작</strong>을 누르면 음악이 재생되고 실시간 공격 및 줄 수 상쇄(Offset) 대전이 시작되며, 게임이 끝나면 음악이 멈춥니다.
+          1. 방장이 <strong>방 만들기 &amp; 링크 복사</strong>로 방을 생성하고 링크(<code>?room=방코드</code>)나 방 코드를 공유하세요.<br />
+          2. 참가자가 접속해 방 코드로 입장하면 대기실에 모이며, <strong>방장만 [▶ 게임 시작]</strong>을 눌러 방 전체 게임을 시작할 수 있습니다.<br />
+          3. 게임 시작 시 클래식 음악이 재생되고, 게임이 끝나면 음악이 자동으로 정지됩니다. (소리가 안 들리면 BGM/VOL을 확인하거나 화면을 한 번 클릭해 주세요.)
         </div>
         <div class="key-grid">
           <div><code>← / →</code> : 좌우 이동</div>
@@ -1066,7 +1073,7 @@
         this.sfxGain = null;
         this.bgmEnabled = true;
         this.sfxEnabled = true;
-        this.volume = 0.45;
+        this.volume = 0.55;
         this.currentTrackIdx = 0;
         this.noteIdx = 0;
         this.nextNoteTime = 0;
@@ -1076,7 +1083,7 @@
         this.paused = false;
       }
 
-      unlock() {
+      async unlock() {
         if (!this.ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           this.ctx = new AudioCtx();
@@ -1086,25 +1093,25 @@
 
           this.masterGain.gain.value = this.volume;
           this.bgmGain.gain.value = 0;
-          this.sfxGain.gain.value = this.sfxEnabled ? 0.75 : 0;
+          this.sfxGain.gain.value = this.sfxEnabled ? 0.8 : 0;
 
           this.bgmGain.connect(this.masterGain);
           this.sfxGain.connect(this.masterGain);
           this.masterGain.connect(this.ctx.destination);
         }
         if (this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
+          try { await this.ctx.resume(); } catch (_) {}
         }
         if (!this.timerId) {
-          this.nextNoteTime = this.ctx.currentTime + 0.05;
-          this.timerId = setInterval(() => this.scheduler(), 60);
+          this.nextNoteTime = this.ctx.currentTime + 0.04;
+          this.timerId = setInterval(() => this.scheduler(), 45);
         }
       }
 
       setVolume(val01) {
         this.volume = Math.max(0, Math.min(1, val01));
         if (this.masterGain && this.ctx) {
-          this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.02);
+          this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.015);
         }
       }
 
@@ -1117,26 +1124,27 @@
       toggleSfx() {
         this.sfxEnabled = !this.sfxEnabled;
         if (this.sfxGain && this.ctx) {
-          this.sfxGain.gain.setTargetAtTime(this.sfxEnabled ? 0.75 : 0, this.ctx.currentTime, 0.03);
+          this.sfxGain.gain.setTargetAtTime(this.sfxEnabled ? 0.8 : 0, this.ctx.currentTime, 0.02);
         }
         return this.sfxEnabled;
       }
 
-      startMatchMusic(stageNum = 1) {
-        this.unlock();
+      async startMatchMusic(stageNum = 1) {
+        await this.unlock();
         this.playingMatch = true;
         this.paused = false;
         this.stageTempoBoost = Math.min(28, (stageNum - 1) * 3);
         this.currentTrackIdx = (stageNum - 1) % this.tracks.length;
         this.noteIdx = 0;
         if (this.ctx) {
-          this.nextNoteTime = this.ctx.currentTime + 0.04;
+          this.nextNoteTime = this.ctx.currentTime + 0.02;
         }
         this.syncBgmGain();
+        this.scheduler();
         this.updateUI();
       }
 
-      stopMatchMusic(label = '대기 중 — 게임 시작 시 음악이 재생됩니다', partLabel = 'STANDBY') {
+      stopMatchMusic(label = '대기 중 — 방장이 게임 시작 시 음악이 재생됩니다', partLabel = 'STANDBY') {
         this.playingMatch = false;
         this.paused = false;
         this.syncBgmGain();
@@ -1151,20 +1159,21 @@
         this.currentTrackIdx = (stageNum - 1) % this.tracks.length;
         this.noteIdx = 0;
         if (this.ctx) {
-          this.nextNoteTime = this.ctx.currentTime + 0.04;
+          this.nextNoteTime = this.ctx.currentTime + 0.02;
         }
         this.updateUI();
       }
 
       nextTrack() {
-        if (!this.playingMatch) return;
         this.unlock();
         this.currentTrackIdx = (this.currentTrackIdx + 1) % this.tracks.length;
         this.noteIdx = 0;
         if (this.ctx) {
-          this.nextNoteTime = this.ctx.currentTime + 0.04;
+          this.nextNoteTime = this.ctx.currentTime + 0.02;
         }
-        this.updateUI();
+        if (this.playingMatch) {
+          this.updateUI();
+        }
       }
 
       setPaused(paused) {
@@ -1176,16 +1185,18 @@
         if (!this.bgmGain || !this.ctx) return;
         let target = 0;
         if (this.playingMatch && this.bgmEnabled) {
-          target = this.paused ? 0.12 : 0.55;
+          target = this.paused ? 0.14 : 0.72;
         }
-        this.bgmGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.04);
+        this.bgmGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.02);
       }
 
       scheduler() {
         if (!this.ctx) return;
+        if (this.ctx.state === 'suspended' && this.playingMatch) {
+          this.ctx.resume().catch(() => {});
+        }
         if (!this.playingMatch || !this.bgmEnabled) {
-          // Keep nextNoteTime synced so no burst happens on start
-          this.nextNoteTime = this.ctx.currentTime + 0.06;
+          this.nextNoteTime = this.ctx.currentTime + 0.05;
           return;
         }
 
@@ -1193,7 +1204,7 @@
         const bpm = track.bpm + this.stageTempoBoost;
         const secPerBeat = 60 / bpm;
 
-        while (this.nextNoteTime < this.ctx.currentTime + 0.18) {
+        while (this.nextNoteTime < this.ctx.currentTime + 0.22) {
           const step = track.notes[this.noteIdx];
           this.triggerClassicalStep(step, this.nextNoteTime, secPerBeat);
           this.nextNoteTime += step.d * secPerBeat;
@@ -1209,7 +1220,7 @@
 
       triggerClassicalStep(step, time, secPerBeat) {
         if (!this.ctx || !this.playingMatch || !this.bgmEnabled) return;
-        const dur = Math.max(0.06, step.d * secPerBeat * 0.88);
+        const dur = Math.max(0.07, step.d * secPerBeat * 0.9);
 
         if (step.n && NOTE_FREQ[step.n]) {
           const osc = this.ctx.createOscillator();
@@ -1217,9 +1228,9 @@
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(NOTE_FREQ[step.n], time);
 
-          gain.gain.setValueAtTime(0.0001, time);
-          gain.gain.linearRampToValueAtTime(0.22, time + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+          gain.gain.setValueAtTime(0.001, time);
+          gain.gain.linearRampToValueAtTime(0.28, time + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
 
           osc.connect(gain);
           gain.connect(this.bgmGain);
@@ -1233,9 +1244,9 @@
           bass.type = 'sine';
           bass.frequency.setValueAtTime(NOTE_FREQ[step.b], time);
 
-          bGain.gain.setValueAtTime(0.0001, time);
-          bGain.gain.linearRampToValueAtTime(0.16, time + 0.02);
-          bGain.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+          bGain.gain.setValueAtTime(0.001, time);
+          bGain.gain.linearRampToValueAtTime(0.2, time + 0.015);
+          bGain.gain.exponentialRampToValueAtTime(0.001, time + dur);
 
           bass.connect(bGain);
           bGain.connect(this.bgmGain);
@@ -1603,7 +1614,6 @@
           stageChanged = true;
         }
 
-        // If no lines cleared, incoming garbage drops onto the board
         let garbageApplied = 0;
         if (cleared === 0 && this.incomingGarbage > 0) {
           garbageApplied = this.applyGarbageLines(this.incomingGarbage);
@@ -1754,7 +1764,7 @@
     }
 
     // =========================================================================
-    // 4. BROADCASTCHANNEL SAME-ORIGIN ROOM SYNC + FALLBACK HELPER
+    // 4. BROADCASTCHANNEL SAME-ORIGIN ROOM SYNC
     // =========================================================================
     class RoomSync {
       constructor(onMessage) {
@@ -1803,7 +1813,7 @@
     }
 
     // =========================================================================
-    // 5. GAME CONTROLLER (LOBBY, HOST START, REALTIME ATTACK & OFFSET)
+    // 5. GAME CONTROLLER (HOST-ONLY START, LOBBY, REALTIME ATTACK & OFFSET)
     // =========================================================================
     class GameController {
       constructor() {
@@ -1824,7 +1834,11 @@
 
         this.sync = new RoomSync(msg => this.handleRoomMessage(msg));
 
-        // Slot 0 is self; Slots 1~3 can hold remote humans or AI bots or empty
+        // Host tracking: when creating a room or playing solo/local, I am host;
+        // when joining an existing room as a guest, remote host controls start.
+        this.isHost = true;
+        this.hostPeerId = this.sync.clientId;
+
         this.slots = [
           { active: true, kind: 'local_human', name: 'PLAYER 1', botLevel: 'normal', peerId: this.sync.clientId },
           { active: false, kind: 'empty', name: '빈 슬롯', botLevel: 'normal', peerId: null },
@@ -1839,6 +1853,7 @@
         this.applyUrlRoomIfPresent();
         this.rebuildPlayers(false);
         this.renderLobbyUI();
+        this.updateHostPermissionUI();
         this.bindEvents();
         this.audio.stopMatchMusic();
 
@@ -1850,7 +1865,7 @@
         const r = params.get('room');
         if (r) {
           document.getElementById('room-code-input').value = r.toUpperCase();
-          this.joinRoom(r.toUpperCase());
+          this.joinRoom(r.toUpperCase(), false);
         }
       }
 
@@ -1866,27 +1881,30 @@
           code = 'ROOM' + Math.floor(1000 + Math.random() * 9000);
           document.getElementById('room-code-input').value = code;
         }
-        this.joinRoom(code);
+        this.joinRoom(code, true);
 
         const url = new URL(window.location.href);
         url.searchParams.set('room', code);
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(url.toString()).then(() => {
-            this.pushLog(`방 [${code}] 생성 완료 — 초대 링크가 복사되었습니다.`);
+            this.pushLog(`방장 권한으로 방 [${code}] 생성 — 초대 링크 복사됨`);
           }).catch(() => {
-            this.pushLog(`방 [${code}] 생성 완료 — 주소창 링크를 공유하세요.`);
+            this.pushLog(`방장 권한으로 방 [${code}] 생성 — 링크를 공유하세요`);
           });
         } else {
-          this.pushLog(`방 [${code}] 생성 완료 — 주소창 링크를 공유하세요.`);
+          this.pushLog(`방장 권한으로 방 [${code}] 생성 — 링크를 공유하세요`);
         }
       }
 
-      joinRoom(code) {
+      joinRoom(code, asHost = false) {
         const norm = (code || '').trim().toUpperCase();
         if (!norm) {
           alert('방 코드를 입력하거나 [방 만들기]를 눌러주세요.');
           return;
         }
+        this.isHost = Boolean(asHost);
+        this.hostPeerId = this.isHost ? this.sync.clientId : null;
+
         this.slots[0].name = this.getNickname();
         this.slots[0].peerId = this.sync.clientId;
         this.sync.join(norm);
@@ -1894,14 +1912,19 @@
         document.getElementById('conn-badge').textContent = `방 연결됨: ${norm}`;
         document.getElementById('conn-badge').classList.remove('warn');
         document.getElementById('btn-leave-room').style.display = 'inline-block';
-        this.pushLog(`${this.slots[0].name} 님이 [${norm}] 방에 입장했습니다.`);
+
+        this.pushLog(`${this.slots[0].name} 님이 [${norm}] 방에 ${this.isHost ? '방장으로 ' : ''}입장했습니다.`);
+        this.updateHostPermissionUI();
         this.renderLobbyUI();
+        this.broadcastState();
       }
 
       leaveRoom() {
         const prev = this.sync.roomCode;
         this.sync.leave();
-        // Remove remote players when leaving room
+        this.isHost = true;
+        this.hostPeerId = this.sync.clientId;
+
         for (let i = 1; i < 4; i++) {
           if (this.slots[i].kind === 'remote_human') {
             this.slots[i] = { active: false, kind: 'empty', name: '빈 슬롯', botLevel: 'normal', peerId: null };
@@ -1912,13 +1935,46 @@
         document.getElementById('btn-leave-room').style.display = 'none';
         if (prev) this.pushLog(`[${prev}] 방에서 나왔습니다.`);
         this.rebuildPlayers(false);
+        this.updateHostPermissionUI();
         this.renderLobbyUI();
+      }
+
+      updateHostPermissionUI() {
+        const hostBadge = document.getElementById('host-badge');
+        const startTopBtn = document.getElementById('btn-start-match');
+        const startModalBtn = document.getElementById('modal-start');
+        const hint = document.getElementById('role-hint');
+
+        if (!this.sync.roomCode) {
+          this.isHost = true;
+          hostBadge.textContent = '솔로/방장 모드 (HOST)';
+          startTopBtn.disabled = false;
+          startModalBtn.disabled = false;
+          hint.textContent = '방장이 [▶ 게임 시작]을 누르면 음악과 함께 게임이 시작됩니다.';
+          return;
+        }
+
+        if (this.isHost) {
+          hostBadge.textContent = '방장 (HOST) · 시작 권한 보유';
+          startTopBtn.disabled = false;
+          startModalBtn.disabled = false;
+          hint.textContent = '방장 권한이 있습니다. 참가자 확인 후 [▶ 게임 시작]을 눌러 방 전체를 시작하세요.';
+        } else {
+          hostBadge.textContent = '참가자 (GUEST) · 방장 시작 대기';
+          startTopBtn.disabled = true;
+          startModalBtn.disabled = true;
+          hint.textContent = '참가자 상태입니다. 방장이 [▶ 게임 시작]을 누르면 함께 시작됩니다.';
+        }
       }
 
       handleRoomMessage(msg) {
         const { type, senderId, payload } = msg;
 
         if (type === 'HELLO' || type === 'STATE') {
+          if (payload && payload.isHost && !this.isHost) {
+            this.hostPeerId = senderId;
+          }
+
           let slotIdx = this.slots.findIndex(s => s.peerId === senderId);
           if (slotIdx === -1) {
             slotIdx = this.slots.findIndex((s, idx) => idx > 0 && !s.active);
@@ -1959,12 +2015,11 @@
             this.renderLobbyUI();
           }
         } else if (type === 'ATTACK') {
-          // Remote player sent attack lines to the room; offset against my incomingGarbage first!
           if (payload.targetPeerId === this.sync.clientId && payload.lines > 0 && !this.inLobby && !this.gameOver) {
             this.receiveExternalAttack(payload.lines, payload.fromName || '상대');
           }
         } else if (type === 'START_MATCH') {
-          this.pushLog(`${payload.hostName || '방장'} 님이 게임을 시작했습니다!`);
+          this.pushLog(`방장(${payload.hostName || 'HOST'})이 게임을 시작했습니다!`);
           this.startMatch(true);
         } else if (type === 'BACK_LOBBY') {
           this.returnToLobby(true);
@@ -1975,6 +2030,7 @@
         if (!this.sync.roomCode) return;
         this.sync.send('STATE', {
           name: this.getNickname(),
+          isHost: this.isHost,
           snapshot: this.mainPlayer ? this.mainPlayer.exportSnapshot() : null
         });
       }
@@ -2067,7 +2123,9 @@
 
           const top = document.createElement('div');
           top.className = 'slot-header';
-          const roleText = idx === 0 ? '나 (1P)' : s.kind === 'remote_human' ? '원격 참가자' : s.kind === 'bot' ? 'AI 봇' : '비어 있음';
+          const roleText = idx === 0
+            ? (this.isHost ? '방장 (1P)' : '나 (1P)')
+            : s.kind === 'remote_human' ? '원격 참가자' : s.kind === 'bot' ? 'AI 봇' : '비어 있음';
           top.innerHTML = `<span>SLOT ${idx + 1} · ${roleText}</span>`;
 
           const badge = document.createElement('span');
@@ -2113,12 +2171,18 @@
         });
       }
 
-      // Start game: enables fall loop + starts classical BGM
-      startMatch(fromRemote = false) {
-        this.audio.unlock();
-        if (!fromRemote && this.sync.roomCode) {
+      // Only host (or solo/local when no remote room) can start match
+      async startMatch(fromRemote = false) {
+        if (!fromRemote && this.sync.roomCode && !this.isHost) {
+          this.pushLog('방장만 게임을 시작할 수 있습니다. 방장의 시작 신호를 기다려 주세요.');
+          return;
+        }
+
+        await this.audio.unlock();
+        if (!fromRemote && this.sync.roomCode && this.isHost) {
           this.sync.send('START_MATCH', { hostName: this.getNickname() });
         }
+
         this.rebuildPlayers(false);
         this.inLobby = false;
         this.paused = false;
@@ -2128,15 +2192,14 @@
         document.getElementById('modal-resume').style.display = 'none';
         document.getElementById('modal-start').style.display = 'inline-block';
 
-        this.audio.startMatchMusic(1);
+        await this.audio.startMatchMusic(1);
         this.showStageBanner('GAME START · STAGE 1');
         this.syncStatsUI();
         this.broadcastState();
       }
 
-      // Return to lobby: stops BGM, waits for start
       returnToLobby(fromRemote = false) {
-        if (!fromRemote && this.sync.roomCode) {
+        if (!fromRemote && this.sync.roomCode && this.isHost) {
           this.sync.send('BACK_LOBBY', {});
         }
         this.inLobby = true;
@@ -2144,18 +2207,18 @@
         this.gameOver = false;
         document.getElementById('btn-pause').disabled = true;
         this.rebuildPlayers(false);
-        this.audio.stopMatchMusic('대기 중 — 게임 시작 시 음악이 재생됩니다', 'STANDBY');
+        this.audio.stopMatchMusic('대기 중 — 방장이 게임 시작 시 음악이 재생됩니다', 'STANDBY');
 
         document.getElementById('modal-title').textContent = '대기실 (LOBBY)';
         document.getElementById('modal-desc').innerHTML =
-          '참가자 입장 및 AI 봇 구성을 확인한 뒤 <strong>▶ 게임 시작</strong>을 누르면<br />음악과 함께 실시간 대전이 시작됩니다.';
+          '참가자 입장 및 AI 봇 구성을 확인한 뒤<br /><strong>방장이 게임 시작</strong>을 누르면 음악과 함께 시작됩니다.';
         document.getElementById('modal-start').style.display = 'inline-block';
         document.getElementById('modal-resume').style.display = 'none';
         document.getElementById('modal-backdrop').classList.add('open');
         this.renderLobbyUI();
+        this.updateHostPermissionUI();
       }
 
-      // End game: stops BGM immediately as requested
       endGame(title, desc) {
         this.gameOver = true;
         document.getElementById('btn-pause').disabled = true;
@@ -2167,10 +2230,10 @@
         document.getElementById('modal-start').textContent = '▶ 다시 시작';
         document.getElementById('modal-start').style.display = 'inline-block';
         document.getElementById('modal-backdrop').classList.add('open');
+        this.updateHostPermissionUI();
         this.broadcastState();
       }
 
-      // Attack & Offset resolution: cancel against own incomingGarbage first!
       handleAttackGenerated(attacker, rawAttack) {
         if (rawAttack <= 0) return;
         let remainingAtk = rawAttack;
@@ -2188,13 +2251,11 @@
 
         attacker.attackSent += remainingAtk;
 
-        // Local living opponents
         const localTargets = this.players.filter(p => p !== attacker && p.kind !== 'remote_human' && !p.dead);
         localTargets.forEach(t => {
           t.incomingGarbage += remainingAtk;
         });
 
-        // If I am the attacker in a room, send attack to remote participants
         if (attacker === this.mainPlayer && this.sync.roomCode) {
           this.slots.forEach((s, idx) => {
             if (idx > 0 && s.active && s.kind === 'remote_human' && s.peerId) {
@@ -2595,26 +2656,31 @@
           btn.addEventListener('click', () => this.performHumanAction(btn.dataset.act));
         });
 
-        document.getElementById('btn-bgm').addEventListener('click', e => {
-          this.audio.unlock();
+        document.getElementById('btn-bgm').addEventListener('click', async e => {
+          await this.audio.unlock();
           const on = this.audio.toggleBgm();
           e.target.textContent = on ? 'BGM ON' : 'BGM OFF';
           e.target.classList.toggle('active', on);
+          if (on && this.audio.playingMatch) {
+            this.audio.scheduler();
+            this.audio.updateUI();
+          }
         });
 
-        document.getElementById('btn-sfx').addEventListener('click', e => {
-          this.audio.unlock();
+        document.getElementById('btn-sfx').addEventListener('click', async e => {
+          await this.audio.unlock();
           const on = this.audio.toggleSfx();
           e.target.textContent = on ? 'SFX ON' : 'SFX OFF';
           e.target.classList.toggle('active', on);
         });
 
-        document.getElementById('btn-next-track').addEventListener('click', () => {
+        document.getElementById('btn-next-track').addEventListener('click', async () => {
+          await this.audio.unlock();
           this.audio.nextTrack();
         });
 
-        document.getElementById('vol-slider').addEventListener('input', e => {
-          this.audio.unlock();
+        document.getElementById('vol-slider').addEventListener('input', async e => {
+          await this.audio.unlock();
           this.audio.setVolume(Number(e.target.value) / 100);
         });
 
@@ -2629,9 +2695,9 @@
         document.getElementById('btn-remove-bot').addEventListener('click', () => this.removeBotSlot());
 
         document.getElementById('btn-create-room').addEventListener('click', () => this.createRoom());
-        document.getElementById('btn-join-room').addEventListener('click', () => {
-          this.audio.unlock();
-          this.joinRoom(document.getElementById('room-code-input').value);
+        document.getElementById('btn-join-room').addEventListener('click', async () => {
+          await this.audio.unlock();
+          this.joinRoom(document.getElementById('room-code-input').value, false);
         });
         document.getElementById('btn-leave-room').addEventListener('click', () => this.leaveRoom());
 
