@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MERRY CHRISTMAS - ASCII Tree</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      font-family: 'Consolas', 'Courier New', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+      background: linear-gradient(180deg, #050a1a 0%, #0b1633 45%, #162a52 78%, #213c6b 100%);
+      color: #f8fafc; user-select: none;
+    }
+    canvas#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+    .moon {
+      position: fixed; top: 8vh; right: 12vw; width: 96px; height: 96px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fffdf0 0%, #fde68a 55%, #eab308 100%);
+      box-shadow: 0 0 40px rgba(253, 224, 71, 0.55), 0 0 110px rgba(253, 224, 71, 0.25);
+      z-index: 2; pointer-events: none;
+    }
+    .santa-wrap {
+      position: fixed; top: 14vh; left: -380px; z-index: 3; pointer-events: none;
+      animation: flyAcross 18s linear infinite;
+      filter: drop-shadow(0 0 10px rgba(255, 230, 150, 0.35));
+    }
+    @keyframes flyAcross {
+      0%   { transform: translateX(0) translateY(0px) rotate(-2deg); }
+      25%  { transform: translateX(calc(25vw + 180px)) translateY(-18px) rotate(1deg); }
+      50%  { transform: translateX(calc(55vw + 260px)) translateY(6px) rotate(-1deg); }
+      75%  { transform: translateX(calc(82vw + 340px)) translateY(-14px) rotate(2deg); }
+      100% { transform: translateX(calc(115vw + 420px)) translateY(-4px) rotate(-1deg); }
+    }
+    .rudolph-nose { animation: nosePulse 0.9s ease-in-out infinite alternate; }
+    @keyframes nosePulse {
+      from { fill: #ef4444; filter: drop-shadow(0 0 2px #ef4444); }
+      to   { fill: #ff6b6b; filter: drop-shadow(0 0 10px #ff3b3b); }
+    }
+    .hills { position: fixed; bottom: 0; left: 0; width: 100%; height: 28vh; z-index: 4; pointer-events: none; }
+    .center-stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 5; padding: 20px; }
+    .terminal-card {
+      background: rgba(6, 12, 28, 0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 16px; padding: 18px 28px 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 35px rgba(56, 189, 248, 0.12);
+      transition: all 0.35s ease;
+    }
+    .terminal-card.sky-mode { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border-color: transparent; box-shadow: none; }
+    .title-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); }
+    .terminal-card.sky-mode .title-bar { opacity: 0; pointer-events: none; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot.red { background: #ef4444; } .dot.yellow { background: #facc15; } .dot.green { background: #22c55e; }
+    .title-text { margin-left: 8px; font-size: 13px; color: #cbd5e1; letter-spacing: 0.08em; }
+    pre#tree { font-family: 'Consolas', 'Courier New', monospace; font-size: clamp(14px, 2.2vw, 22px); line-height: 1.28; letter-spacing: 0.06em; white-space: pre; text-align: left; }
+    .c-yellow     { color: #fde047; text-shadow: 0 0 10px rgba(253, 224, 71, 0.85); }
+    .c-green      { color: #4ade80; text-shadow: 0 0 8px rgba(74, 222, 128, 0.65); }
+    .c-red        { color: #f87171; text-shadow: 0 0 10px rgba(248, 113, 113, 0.85); }
+    .c-cyan       { color: #22d3ee; text-shadow: 0 0 10px rgba(34, 211, 238, 0.8); }
+    .c-white      { color: #f8fafc; text-shadow: 0 0 8px rgba(248, 250, 252, 0.75); }
+    .c-darkyellow { color: #ca8a04; text-shadow: 0 0 6px rgba(202, 138, 4, 0.6); }
+    .merry-text   { font-weight: 700; color: #ff4d4f; text-shadow: 0 0 12px rgba(255, 77, 79, 0.9), 0 0 24px rgba(255, 77, 79, 0.45); }
+    .controls {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; z-index: 10;
+      background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .controls button {
+      background: rgba(30, 41, 59, 0.8); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 999px; padding: 7px 14px; font-size: 13px; font-family: inherit; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div class="moon"></div>
+  <div class="santa-wrap" aria-hidden="true">
+    <svg width="310" height="90" viewBox="0 0 310 90" fill="none">
+      <circle cx="15" cy="56" r="2.2" fill="#fde047" opacity="0.5"/>
+      <circle cx="30" cy="48" r="1.8" fill="#ffffff" opacity="0.6"/>
+      <circle cx="42" cy="60" r="2.5" fill="#fde047" opacity="0.7"/>
+      <path d="M55 62 L115 62 C126 62 132 54 134 45" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+      <path d="M62 62 L62 52 M105 62 L105 52" stroke="#fde047" stroke-width="2.5"/>
+      <path d="M58 52 L112 52 C116 45 110 38 102 38 L66 38 C60 38 56 44 58 52 Z" fill="#0f172a"/>
+      <ellipse cx="70" cy="34" rx="11" ry="10" fill="#0f172a"/>
+      <circle cx="88" cy="30" r="8" fill="#0f172a"/>
+      <circle cx="89" cy="19" r="5" fill="#0f172a"/>
+      <path d="M84 18 L92 14 L86 10 Z" fill="#0f172a"/>
+      <circle cx="84" cy="10" r="2.2" fill="#f8fafc"/>
+      <path d="M110 42 Q150 52 185 43 M110 44 Q180 56 245 43" stroke="#cbd5e1" stroke-width="1.2" opacity="0.8"/>
+      <g transform="translate(175, 28)">
+        <ellipse cx="18" cy="20" rx="12" ry="6" fill="#0f172a"/>
+        <path d="M10 24 L6 34 M14 25 L13 35 M23 24 L26 34 M27 23 L32 32" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M27 17 L34 9" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="36" cy="9" rx="5" ry="3.5" fill="#0f172a"/>
+        <path d="M35 6 L33 0 M33 3 L30 2 M37 6 L40 0 M39 3 L42 2" stroke="#0f172a" stroke-width="1.4" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(235, 24)">
+        <ellipse cx="18" cy="20" rx="12.5" ry="6.2" fill="#0f172a"/>
+        <path d="M10 24 L6 34 M14 25 L13 35 M23 24 L26 34 M27 23 L32 32" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M27 17 L34 9" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="36" cy="9" rx="5.2" ry="3.6" fill="#0f172a"/>
+        <path d="M35 6 L33 -1 M33 3 L29 1 M37 6 L41 -1 M39 3 L43 1" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round"/>
+        <circle class="rudolph-nose" cx="42" cy="9" r="3" fill="#ef4444"/>
+      </g>
+    </svg>
+  </div>
+  <svg class="hills" viewBox="0 0 1440 260" preserveAspectRatio="none">
+    <path d="M0,170 Q260,80 560,150 T1120,120 T1440,160 L1440,260 L0,260 Z" fill="#1e3a5f" opacity="0.75"/>
+    <path d="M0,195 Q360,115 740,185 T1440,150 L1440,260 L0,260 Z" fill="#cbd5e1" opacity="0.92"/>
+    <path d="M0,215 Q420,150 900,210 T1440,185 L1440,260 L0,260 Z" fill="#f1f5f9"/>
+  </svg>
+  <main class="center-stage">
+    <section id="card" class="terminal-card">
+      <div class="title-bar">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <span class="title-text">MERRY CHRISTMAS - PowerShell</span>
+      </div>
+      <pre id="tree"></pre>
+    </section>
+  </main>
+  <nav class="controls">
+    <button id="toggleAnim">일시정지</button>
+    <button id="toggleMode">밤하늘 모드</button>
+    <button id="cycleSnow">눈: 보통</button>
+    <button id="burstSparkle">반짝이 터뜨리기</button>
+  </nav>
+  <script>
+    const NL = String.fromCharCode(10);
+    const colorPool = ['c-green', 'c-green', 'c-green', 'c-red', 'c-yellow', 'c-cyan', 'c-white'];
+    const groundPool = [' ', ' ', ' ', '*', '.'];
+    const treeEl = document.getElementById('tree');
+    let running = true;
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    function renderTree() {
+      const lines = [];
+      lines.push(' '.repeat(20) + '<span class="c-yellow">*</span>');
+      for (let i = 1; i <= 12; i++) {
+        let row = ' '.repeat(20 - i);
+        for (let j = 0; j <= 2 * i; j++) {
+          row += '<span class="' + pick(colorPool) + '">*</span>';
+        }
+        lines.push(row);
+      }
+      lines.push(' '.repeat(19) + '<span class="c-darkyellow">|||</span>');
+      lines.push('           <span class="merry-text">MERRY CHRISTMAS!</span>');
+      lines.push('');
+      let ground = '';
+      for (let k = 0; k < 45; k++) ground += pick(groundPool);
+      lines.push('<span class="c-white">' + ground + '</span>');
+      treeEl.innerHTML = lines.join(NL);
+    }
+
+    renderTree();
+    setInterval(() => { if (running) renderTree(); }, 300);
+
+    const canvas = document.getElementById('scene');
+    const ctx = canvas.getContext('2d');
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      initStars();
+    });
+
+    let stars = [];
+    function initStars() {
+      stars = Array.from({ length: 120 }, () => ({
+        x: Math.random() * width, y: Math.random() * (height * 0.72),
+        r: Math.random() * 1.8 + 0.4, phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.02 + 0.008
+      }));
+    }
+    initStars();
+
+    const snowLevels = [{ label: '적음', count: 55 }, { label: '보통', count: 120 }, { label: '함박눈', count: 240 }];
+    let snowIndex = 1, snowflakes = [];
+    function initSnow(count) {
+      snowflakes = Array.from({ length: count }, () => ({
+        x: Math.random() * width, y: Math.random() * height, r: Math.random() * 3.2 + 1,
+        vy: Math.random() * 1.6 + 0.6, vx: Math.random() * 0.8 - 0.4, alpha: Math.random() * 0.6 + 0.35
+      }));
+    }
+    initSnow(snowLevels[snowIndex].count);
+
+    let sparkles = [];
+    function spawnSparkles(count = 50) {
+      const cx = width / 2, cy = height / 2;
+      const colors = ['#fde047', '#f87171', '#4ade80', '#22d3ee', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2, speed = Math.random() * 5 + 1.8;
+        sparkles.push({
+          x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 1,
+          life: 1, decay: Math.random() * 0.02 + 0.012, r: Math.random() * 3 + 1.5, color: pick(colors)
+        });
+      }
+    }
+
+    function animateScene() {
+      ctx.clearRect(0, 0, width, height);
+      for (const s of stars) {
+        s.phase += s.speed;
+        const alpha = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(s.phase));
+        ctx.fillStyle = 'rgba(255, 255, 240, ' + alpha + ')';
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      }
+      for (const f of snowflakes) {
+        f.x += f.vx; f.y += f.vy;
+        if (f.y > height + 5) { f.y = -5; f.x = Math.random() * width; }
+        if (f.x > width + 5) f.x = -5;
+        if (f.x < -5) f.x = width + 5;
+        ctx.fillStyle = 'rgba(241, 245, 249, ' + f.alpha + ')';
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+      }
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const p = sparkles[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.life -= p.decay;
+        if (p.life <= 0) { sparkles.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life; ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animateScene);
+    }
+    animateScene();
+
+    const toggleAnimBtn = document.getElementById('toggleAnim');
+    toggleAnimBtn.addEventListener('click', () => { running = !running; toggleAnimBtn.textContent = running ? '일시정지' : '다시 시작'; });
+    const card = document.getElementById('card');
+    const toggleModeBtn = document.getElementById('toggleMode');
+    toggleModeBtn.addEventListener('click', () => {
+      card.classList.toggle('sky-mode');
+      toggleModeBtn.textContent = card.classList.contains('sky-mode') ? '터미널 카드' : '밤하늘 모드';
+    });
+    const cycleSnowBtn = document.getElementById('cycleSnow');
+    cycleSnowBtn.addEventListener('click', () => {
+      snowIndex = (snowIndex + 1) % snowLevels.length;
+      initSnow(snowLevels[snowIndex].count);
+      cycleSnowBtn.textContent = '눈: ' + snowLevels[snowIndex].label;
+    });
+    document.getElementById('burstSparkle').addEventListener('click', () => spawnSparkles(60));
+  </script>
+</body>
+</html>
